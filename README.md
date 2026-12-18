@@ -2,6 +2,7 @@
 
 ## 维护文档
 
+- **复用原则**：优先复用已有的 Markdown、示例代码和图片。调整页面布局或导航时，尽量不改动原文，也不另存内容副本。
 - **代码规范**：正文来自 `docs/contributor-guide/code-style.md`，页面通过 `fetch` 加载并解析。编辑该文件并刷新页面即可看到更新。
   - 需通过 **HTTP** 打开文档页（如部署到 GitHub Pages，或本地运行 `python3 -m http.server` 后访问），直接双击 `docs.html`（file://）无法加载该文件。
 
@@ -21,7 +22,7 @@
 | RuyiAI 运行时环境 | `docs/runtime/`        |
 | 洞察           | `docs/insights/`            |
 
-- **上线 Markdown**：在对应文件夹内编写或放置 `.md` 文件，并在 `docs.js` 中为该菜单项配置 `markdownUrl` 指向该文件路径。
+- **上线 Markdown**：在对应文件夹内编写或放置 `.md` 文件，并在 `search.json` 中登记中英文标题、分组、页面地址和 `markdownUrl`。文档目录、博客和搜索共用这份目录。英文文件默认使用 `.en.md` 后缀，其他命名可指定 `markdownUrlEn`。
 
 ## 上线 Markdown 文档
 

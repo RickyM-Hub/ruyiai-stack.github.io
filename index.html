@@ -13,139 +13,106 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>RuyiAI</title>
-    <meta name="description" content="RuyiAI — production-ready AI gateway and platform." />
+    <meta name="description" content="RuyiAI — 面向 RISC-V 架构的人工智能系统软件栈。" />
     <link rel="icon" href="./assets/logo-ruyi-nav.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=Noto+Sans+SC:wght@400..800&amp;display=swap" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
 
-  <body>
-    <!-- Top Nav -->
-    <header class="nav">
-      <div class="nav__inner">
-        <a class="brand" href="index.html">
-          <img class="brand__logo" src="./assets/logo-ruyi-title.svg" alt="RuyiAI" />
-        </a>
-        <button class="nav__toggle" type="button" id="navToggle" aria-label="菜单" data-i18n="nav.menu" aria-expanded="false">
-          <span class="nav__toggle-bar"></span>
-          <span class="nav__toggle-bar"></span>
-          <span class="nav__toggle-bar"></span>
-        </button>
-        <div class="nav__menu-wrap">
-        <nav class="nav__links">
-          <a href="index.html" data-i18n="nav.home">首页</a>
-          <div class="nav__dropdown">
-            <button class="nav__dropbtn" type="button" aria-haspopup="true" aria-expanded="false">
-              <span data-i18n="nav.projects">项目</span> <span class="nav__chev" aria-hidden="true"></span>
-            </button>
-            <div class="nav__menu" role="menu">
-              <a role="menuitem" href="docs.html#compiler" class="nav__menuitem">
-                <span class="nav__menuitem-title" data-i18n="nav.compiler">RuyiAI 编译器</span>
-                <span class="nav__menuitem-desc" data-i18n="nav.compilerDesc">基于 MLIR 桥接 PyTorch 和 RISC-V</span>
-              </a>
-              <a role="menuitem" href="docs.html#operator-lang" class="nav__menuitem">
-                <span class="nav__menuitem-title" data-i18n="nav.operatorLang">RuyiAI 算子编程语言</span>
-                <span class="nav__menuitem-desc" data-i18n="nav.operatorLangDesc">面向 RISC-V 适配 Triton / TileLang</span>
-              </a>
-              <a role="menuitem" href="docs.html#operator-lib" class="nav__menuitem">
-                <span class="nav__menuitem-title" data-i18n="nav.operatorLib">RuyiAI 算子库</span>
-                <span class="nav__menuitem-desc" data-i18n="nav.operatorLibDesc">面向 RISC-V 的原生高性能算子库</span>
-              </a>
-              <!-- Runtime menu item is temporarily hidden. -->
-            </div>
-          </div>
-          <a href="blog.html" data-i18n="nav.blog">博客</a>
-          <a href="docs.html" data-i18n="nav.docs">文档</a>
-          <a href="https://ruyisdk.cn/" target="_blank" rel="noopener noreferrer" data-i18n="nav.community">社区</a>
-          <a href="docs.html#insights" data-i18n="nav.insights">洞察</a>
-          <a href="docs.html#about" data-i18n="nav.about">关于</a>
-        </nav>
+  <body data-page="index">
+    <a class="skip" href="#main" data-i18n="nav.skip">跳到正文</a>
+    <header id="masthead"></header>
 
-        <div class="nav__actions">
-          <a class="nav__github" href="https://github.com/RuyiAI-Stack" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-            GitHub
-            <span class="nav__external" aria-hidden="true">↗</span>
+    <main id="main" tabindex="-1">
+      <section class="hero">
+        <div class="shell hero-grid">
+          <div>
+            <div class="eyebrow" data-i18n="hero.ecosystem">RuyiAI 开源生态</div>
+            <h1>RuyiAI</h1>
+            <p class="subtitle" data-i18n-html="hero.subtitle"><span>面向 RISC-V 架构的</span><span>人工智能系统软件栈</span></p>
+            <p class="intro" data-i18n="hero.intro">使用 Buddy Compiler 编译 PyTorch 模型，通过 Triton 和 TileLang 开发高性能算子。</p>
+            <div class="hero-actions">
+              <a class="primary" href="docs.html#install"><span data-i18n="hero.install">安装 RuyiAI</span><i data-icon="arrow-right"></i></a>
+              <a class="secondary" href="docs.html#tutorial"><i data-icon="book-open"></i><span data-i18n="doc.tutorial">使用教程</span></a>
+            </div>
+            <a class="discussion" href="https://zulip.ruyicommunity.cn/#narrow/channel/4-RuyiAI" target="_blank" rel="noopener noreferrer">
+              <i data-icon="messages-square"></i><span data-i18n="hero.discussion">参与社区讨论</span><i data-icon="arrow-up-right"></i>
+            </a>
+          </div>
+          <figure class="sample">
+            <div class="sample-bar">
+              <span><i data-icon="file-code-2"></i>matmul.py</span>
+              <button type="button" data-copy><i data-icon="copy"></i><span data-i18n="code.copy">复制</span></button>
+            </div>
+            <pre tabindex="0"><code id="codeBlock"></code></pre>
+            <figcaption>
+              <span data-i18n="hero.matmul">PyTorch 矩阵乘法</span>
+              <a href="docs.html#example"><span data-i18n="hero.example">查看示例</span><i data-icon="arrow-right"></i></a>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="shell block">
+        <div class="section-title">
+          <h2 data-i18n="hero.components">核心组件</h2>
+          <a href="https://github.com/RuyiAI-Stack" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="hero.repos">查看仓库</span> <i data-icon="arrow-up-right"></i>
           </a>
         </div>
-        </div>
-      </div>
-    </header>
-
-    <main class="page">
-      <!-- Hero -->
-      <section class="hero">
-        <div class="hero__left">
-          <h1 class="hero__heading">
-            <span class="hero__title-main">RuyiAI</span>
-            <span class="hero__title-sub" data-i18n-html="hero.subtitle">面向 RISC-V 架构的<br />人工智能系统软件栈</span>
-          </h1>
-
-          <div class="cta">
-            <a class="btn btn--xl" href="docs.html#install" data-i18n="hero.install">立即安装</a>
-            <a class="btn btn--xl" href="docs.html#tutorial" data-i18n="hero.tutorial">使用教程</a>
-            <a class="btn btn--xl" href="https://zulip.ruyicommunity.cn/#narrow/channel/4-RuyiAI" target="_blank" rel="noopener noreferrer" data-i18n="hero.discussion">参与 RuyiAI 社区讨论</a>
-          </div>
-        </div>
-
-        <div class="hero__right">
-          <div class="codecard">
-            <div class="codecard__topbar">
-              <div class="traffic">
-                <span class="dot dot--red"></span>
-                <span class="dot dot--yellow"></span>
-                <span class="dot dot--green"></span>
-              </div>
-              <button class="copy" type="button" id="copyBtn">
-                <span class="copy__icon">⧉</span>
-                <span class="copy__text">Copy</span>
-              </button>
-            </div>
-
-            <pre class="code" id="codeBlock"><code><span class="kw">import</span> <span class="hi">torch</span>
-<span class="kw">from</span> buddy.compiler.frontend <span class="kw">import</span> <span class="hi">dynamo_compiler</span>
-
-<span class="kw">def</span> <span class="hi">mm</span>(a, b):
-    <span class="kw">return</span> torch.matmul(a, b)
-
-a = torch.rand(<span class="num">2048</span>, <span class="num">2048</span>)
-b = torch.rand(<span class="num">2048</span>, <span class="num">2048</span>)
-
-compiled_mm = torch.compile(mm, backend=<span class="hi">dynamo_compiler</span>)
-y = compiled_mm(a, b)
-
-<span class="kw">print</span>(y)</code></pre>
-          </div>
+        <div class="card-grid">
+          <a class="card" href="docs.html#compiler">
+            <div class="card-top"><span><i data-icon="cpu"></i></span><i data-icon="arrow-right"></i></div>
+            <h3 data-i18n="nav.compiler">RuyiAI 编译器</h3>
+            <p data-i18n="nav.compilerDesc">基于 Buddy Compiler 与 MLIR，将 PyTorch 模型编译到 RISC-V。</p>
+          </a>
+          <a class="card" href="docs.html#operator-lang">
+            <div class="card-top"><span><i data-icon="code-xml"></i></span><i data-icon="arrow-right"></i></div>
+            <h3 data-i18n="nav.operatorLang">算子编程语言</h3>
+            <p data-i18n="nav.operatorLangDesc">使用 Triton 和 TileLang，为 RISC-V 编写高性能算子。</p>
+          </a>
+          <a class="card" href="docs.html#operator-lib">
+            <div class="card-top"><span><i data-icon="layers"></i></span><i data-icon="arrow-right"></i></div>
+            <h3 data-i18n="nav.operatorLib">算子库</h3>
+            <p data-i18n="nav.operatorLibDesc">针对不同的 RISC-V 硬件，选择适用的 BLAS 和深度学习算子。</p>
+          </a>
         </div>
       </section>
 
-      <!-- Overview image -->
-      <section class="overview" aria-label="项目架构">
-        <h2 class="overview__title" data-i18n="hero.overview">项目架构</h2>
-        <img id="overviewImg" src="./assets/ruyiai-overview.png" alt="RuyiAI 架构概览" class="overview__img" />
+      <section class="block architecture">
+        <div class="shell architecture-grid">
+          <div>
+            <h2 data-i18n="hero.overview">项目架构</h2>
+            <p data-i18n="hero.overviewDesc">从模型与算子到 RISC-V 后端，查看软件栈各层如何协作。</p>
+            <a href="docs.html#overview" data-i18n="hero.read">阅读架构文档</a>
+          </div>
+          <button type="button" class="diagram" aria-label="放大架构图" data-i18n="hero.zoom" data-zoom>
+            <img id="overviewImg" src="./assets/ruyiai-overview.png" alt="RuyiAI 架构概览" />
+            <i data-icon="maximize-2"></i>
+          </button>
+        </div>
       </section>
 
-      <!-- Community Members（暂时隐藏，内容补充后可移除 is-hidden 显示） -->
-      <section class="community is-hidden" aria-label="社区成员">
-        <h2 class="community__title">社区成员</h2>
-        <div class="community__scroll">
-          <div class="community__track" id="communityTrack">
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-            <div class="community__item"><img src="./assets/logo-ruyi-title.svg" alt="" /></div>
-          </div>
+      <section class="shell block">
+        <div class="section-title">
+          <h2 data-i18n="footer.resources">开发者资源</h2>
+          <a href="docs.html#overview" data-i18n="hero.docs">所有文档</a>
+        </div>
+        <div class="resource-grid">
+          <a href="docs.html#install"><span data-i18n="doc.install">安装方式</span><i data-icon="arrow-right"></i></a>
+          <a href="docs.html#example"><span data-i18n="doc.example">第一个示例</span><i data-icon="arrow-right"></i></a>
+          <a href="docs.html#tutorial"><span data-i18n="doc.tutorial">使用教程</span><i data-icon="arrow-right"></i></a>
+          <a href="docs.html#contributor-guide"><span data-i18n="doc.contributorGuide">贡献与合作指引</span><i data-icon="arrow-right"></i></a>
+          <a href="blog.html"><span data-i18n="nav.blog">博客</span><i data-icon="arrow-right"></i></a>
+          <a href="docs.html#insights"><span data-i18n="nav.insights">洞察</span><i data-icon="arrow-right"></i></a>
         </div>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="footer__inner"></div>
-    </footer>
-
-    <script src="./script.js"></script>
+    <footer id="footer"></footer>
     <script src="./i18n.js"></script>
+    <script src="./script.js"></script>
+    <script src="./search.js"></script>
   </body>
 </html>

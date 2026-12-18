@@ -1,0 +1,289 @@
+[
+  {
+    "url": "/docs.html#install",
+    "group": "start",
+    "title": "安装方式",
+    "titleEn": "Install",
+    "desc": "RuyiAI 的安装与配置",
+    "descEn": "Installation and configuration",
+    "markdownUrl": "docs/install/install.md"
+  },
+  {
+    "url": "/docs.html#example",
+    "group": "start",
+    "title": "第一个示例",
+    "titleEn": "First example",
+    "desc": "用 Buddy 编译一个 PyTorch 函数，再用两个 2048 × 2048 的随机矩阵调用。运行前请先安装 PyTorch 和 Buddy。",
+    "descEn": "Compile a PyTorch function with Buddy and call it with two random 2048 × 2048 matrices. Install PyTorch and Buddy before you run it."
+  },
+  {
+    "url": "/docs.html#tutorial",
+    "group": "start",
+    "title": "使用教程",
+    "titleEn": "Tutorial",
+    "desc": "RuyiAI 使用教程与示例",
+    "descEn": "Tutorial and examples",
+    "markdownUrl": "docs/tutorial/tutorial.md"
+  },
+  {
+    "url": "/docs.html#overview",
+    "group": "reference",
+    "title": "总览",
+    "titleEn": "Overview",
+    "desc": "RuyiAI 文档总览",
+    "descEn": "RuyiAI documentation overview",
+    "markdownUrl": "docs/overview/overview.md"
+  },
+  {
+    "url": "/docs.html#compiler",
+    "group": "reference",
+    "title": "RuyiAI 编译器",
+    "titleEn": "RuyiAI Compiler",
+    "desc": "基于 MLIR 桥接 PyTorch 和 RISC-V",
+    "descEn": "MLIR-based bridge between PyTorch and RISC-V",
+    "markdownUrl": "docs/compiler/compiler.md"
+  },
+  {
+    "url": "/docs.html#operator-lang",
+    "group": "reference",
+    "title": "RuyiAI 算子编程语言",
+    "titleEn": "RuyiAI Operator Language",
+    "desc": "面向 RISC-V 适配 Triton / TileLang",
+    "descEn": "Triton / TileLang for RISC-V",
+    "markdownUrl": "docs/operator-lang/operator-lang.md"
+  },
+  {
+    "url": "/docs.html#operator-lib",
+    "group": "reference",
+    "title": "RuyiAI 算子库",
+    "titleEn": "RuyiAI Operator Library",
+    "desc": "面向 RISC-V 的原生高性能算子库",
+    "descEn": "Native high-performance operator library for RISC-V",
+    "markdownUrl": "docs/operator-lib/operator-lib.md"
+  },
+  {
+    "url": "/docs.html#rvv-environment",
+    "group": "reference",
+    "title": "RVV 环境",
+    "titleEn": "RVV Environment",
+    "desc": "MLIR 与 RVV 测试实验环境搭建指南",
+    "descEn": "Environment setup for MLIR and RVV testing",
+    "markdownUrl": "docs/compiler/RVVEnvironment.md"
+  },
+  {
+    "url": "/docs.html#ime-dialect",
+    "group": "reference",
+    "title": "SpacemiT IME 方言",
+    "titleEn": "SpacemiT IME Dialect",
+    "desc": "本文提供在 buddy-mlir 中使用 IME（Integrated Matrix Extension）方言的完整指南。",
+    "descEn": "This document provides a comprehensive guide for using the IME (Integrated Matrix Extension) dialect in buddy-mlir.",
+    "markdownUrl": "docs/compiler/IMEDialect.md"
+  },
+  {
+    "url": "/docs.html#gemmini",
+    "group": "reference",
+    "title": "Gemmini",
+    "titleEn": "Gemmini",
+    "desc": "Gemmini 相关文档",
+    "descEn": "Gemmini documentation",
+    "markdownUrl": "docs/compiler/Gemmini.md"
+  },
+  {
+    "url": "/docs.html#add-pass",
+    "group": "reference",
+    "title": "添加 Pass",
+    "titleEn": "Add Pass",
+    "desc": "以 BatchMatMul 为例，在中端实现并集成优化 Pass 的完整流程。",
+    "descEn": "End-to-end guide to adding an optimization pass in the midend using BatchMatMul as an example.",
+    "markdownUrl": "docs/compiler/AddPass.md"
+  },
+  {
+    "url": "/docs.html#build-methods",
+    "group": "reference",
+    "title": "构建方法",
+    "titleEn": "Build Methods",
+    "desc": "除标准方式外的其他构建配置与替代构建方法。",
+    "descEn": "Additional build configurations and alternative methods for building buddy-mlir.",
+    "markdownUrl": "docs/compiler/BuildMethods.md"
+  },
+  {
+    "url": "/docs.html#dynamic-vector",
+    "group": "reference",
+    "title": "动态向量表示",
+    "titleEn": "Dynamic Vector Representation",
+    "desc": "为 MLIR Vector Dialect 引入动态向量：类型、操作与语义。",
+    "descEn": "Dynamic vectors for the MLIR Vector dialect: types, operations, and semantics.",
+    "markdownUrl": "docs/compiler/DynamicVector.md"
+  },
+  {
+    "url": "/docs.html#adding-operators",
+    "group": "reference",
+    "title": "增加算子支持",
+    "titleEn": "Adding Operators",
+    "desc": "增加算子与模型集成相关文档",
+    "descEn": "Adding operators and model integration",
+    "markdownUrl": "docs/compiler/AddingOperatorsAndModelIntegration.md"
+  },
+  {
+    "url": "/docs.html#convolution-vectorization",
+    "group": "reference",
+    "title": "卷积向量化",
+    "titleEn": "Convolution Vectorization",
+    "desc": "卷积向量化相关文档",
+    "descEn": "Convolution vectorization documentation",
+    "markdownUrl": "docs/compiler/ConvolutionVectorization.md"
+  },
+  {
+    "url": "/docs.html#debug",
+    "group": "reference",
+    "title": "调试",
+    "titleEn": "Debug",
+    "desc": "使用 ASan/TSan 检测 Triton 程序中的内存安全与并发问题。",
+    "descEn": "Use ASan/TSan to detect memory safety and concurrency issues in Triton programs.",
+    "markdownUrl": "docs/operator-lang/Debug.md"
+  },
+  {
+    "url": "/docs.html#ir-output",
+    "group": "reference",
+    "title": "中间表示输出",
+    "titleEn": "Intermediate Representation (IR) Output",
+    "desc": "Triton 共享中间表示（IR）转储：通过环境变量控制输出目录。",
+    "descEn": "Triton shared IR dumping: control the output directory via environment variables.",
+    "markdownUrl": "docs/operator-lang/IR.md"
+  },
+  {
+    "url": "/docs.html#triton-riscv-overview",
+    "group": "reference",
+    "title": "Triton RISC-V 总览",
+    "titleEn": "Triton RISC-V Overview",
+    "desc": "Triton 中间层在独立使用、后端集成与参考 CPU 后端方面的整体介绍。",
+    "descEn": "Overview of Triton middle layer usage in stand-alone mode, backend integration, and reference CPU backend.",
+    "markdownUrl": "docs/operator-lang/Triton-Risc-V-Overview.md"
+  },
+  {
+    "url": "/docs.html#implementation",
+    "group": "reference",
+    "title": "实现方案",
+    "titleEn": "Implementation",
+    "desc": "Triton 到 Linalg 的分析流程与转换策略实现细节。",
+    "descEn": "Implementation details of analyses and conversion strategy from Triton to Linalg.",
+    "markdownUrl": "docs/operator-lang/Implementation.md"
+  },
+  {
+    "url": "/docs.html#runtime",
+    "group": "reference",
+    "title": "RuyiAI 运行时环境",
+    "titleEn": "RuyiAI Runtime",
+    "desc": "面向 RISC-V 各类扩展的统一运行时环境",
+    "descEn": "Unified runtime for RISC-V extensions"
+  },
+  {
+    "url": "/docs.html#contributor-guide",
+    "group": "resources",
+    "title": "贡献与合作指引",
+    "titleEn": "Contribution and Collaboration Guide",
+    "desc": "开源贡献、机构合作与学生实习",
+    "descEn": "Open-source contribution, collaboration, and student internships",
+    "markdownUrl": "docs/contributor-guide/contributor-guide.md"
+  },
+  {
+    "url": "/docs.html#code-style",
+    "group": "resources",
+    "title": "代码规范",
+    "titleEn": "Code Style",
+    "desc": "RuyiAI 项目代码规范与约定",
+    "descEn": "Code style and conventions",
+    "markdownUrl": "docs/contributor-guide/code-style.md"
+  },
+  {
+    "url": "/docs.html#git-workflow",
+    "group": "resources",
+    "title": "Git 开源工作流程",
+    "titleEn": "Git Workflow",
+    "desc": "RuyiAI 社区采用 Fork + Pull Request 的工作模式进行开源贡献。",
+    "descEn": "Fork + Pull Request workflow",
+    "markdownUrl": "docs/contributor-guide/git-workflow.md"
+  },
+  {
+    "url": "/docs.html#about",
+    "group": "resources",
+    "title": "关于",
+    "titleEn": "About",
+    "desc": "",
+    "descEn": "",
+    "markdownUrl": "docs/about/about.md",
+    "markdownUrlEn": "docs/about/about-en.md"
+  },
+  {
+    "url": "/docs.html#insights",
+    "group": "insights",
+    "title": "洞察",
+    "titleEn": "Insights",
+    "desc": "了解 RuyiAI 的愿景与团队",
+    "descEn": "RuyiAI insights and team",
+    "markdownUrl": "docs/insights/insights.md"
+  },
+  {
+    "url": "/docs.html#C4ML2024",
+    "group": "insights",
+    "title": "C4ML2024",
+    "titleEn": "C4ML2024",
+    "desc": "Buddy Compiler at C4ML 2024",
+    "descEn": "Buddy Compiler at C4ML 2024",
+    "markdownUrl": "docs/insights/C4ML2024.md"
+  },
+  {
+    "url": "/docs.html#EuroLLVM2023",
+    "group": "insights",
+    "title": "EuroLLVM2023",
+    "titleEn": "EuroLLVM2023",
+    "desc": "EuroLLVM 2023 演讲视频",
+    "descEn": "EuroLLVM 2023 talk video",
+    "markdownUrl": "docs/insights/EuroLLVM2023.md"
+  },
+  {
+    "url": "/docs.html#RISC-V-EU-2026",
+    "group": "insights",
+    "title": "RISC-V Summit Europe 2026",
+    "titleEn": "RISC-V Summit Europe 2026",
+    "desc": "RISC-V Summit Europe 2026 演示材料",
+    "descEn": "RISC-V Summit Europe 2026 presentation materials",
+    "markdownUrl": "docs/insights/RISC-V-EU-2026.md"
+  },
+  {
+    "url": "/docs.html#RuyiAI2026",
+    "group": "insights",
+    "title": "RuyiAI2026",
+    "titleEn": "RuyiAI2026",
+    "desc": "RuyiAI：面向 RISC-V 架构的人工智能系统软件栈",
+    "descEn": "RuyiAI: AI System Software Stack for RISC-V Architecture",
+    "markdownUrl": "docs/insights/RuyiAI2026.md"
+  },
+  {
+    "url": "/docs.html#WAIC-2026",
+    "group": "insights",
+    "title": "WAIC 2026",
+    "titleEn": "WAIC 2026",
+    "desc": "RuyiAI at WAIC 2026",
+    "descEn": "RuyiAI at WAIC 2026",
+    "markdownUrl": "docs/insights/WAIC-2026.md"
+  },
+  {
+    "url": "/blog.html#triton-on-riscv",
+    "group": "blog",
+    "title": "Triton 的 RISC-V 适配",
+    "titleEn": "Triton on RISC-V",
+    "desc": "发布时间：2026-2-26 | 作者：张洪滨",
+    "descEn": "Published: 2026-2-26 | Author: Hongbin Zhang",
+    "markdownUrl": "blog/triton-on-riscv.md"
+  },
+  {
+    "url": "/blog.html#pytorch-riscv-ci",
+    "group": "blog",
+    "title": "PyTorch RISC‑V CI 实践",
+    "titleEn": "PyTorch CI on RISC-V",
+    "desc": "",
+    "descEn": "",
+    "markdownUrl": "blog/pytorch-riscv-ci.md"
+  }
+]
