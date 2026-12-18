@@ -708,6 +708,12 @@
           || document.getElementById(slugifyHeadingId(link.textContent));
         if (section && bodyEl.contains(section)) {
           link.href = "#" + id + "?section=" + encodeURIComponent(section.id);
+          // Reusing the current article fragment does not fire hashchange.
+          link.addEventListener("click", event => {
+            if (link.href !== location.href || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            scrollToDocHeading(section.id);
+          });
         }
       } else if (/^\.\.\/(examples|midend|tools)\//.test(href)) {
         link.href = repo + href.slice(3);

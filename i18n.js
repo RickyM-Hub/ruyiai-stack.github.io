@@ -83,17 +83,28 @@
     return messages[key]?.[window.ruyiaiLang === "en" ? 1 : 0] || key;
   }
 
+  // Also covers links inserted later by the article renderer and search.
+  function carryLanguage(event) {
+    const link = event.target.closest("a[href]");
+    if (event.defaultPrevented || link?.origin !== location.origin) return;
+    const url = new URL(link.href);
+    url.searchParams.set("lang", window.ruyiaiLang);
+    link.href = url.href;
+  }
+
   function setLang(lang) {
     if (lang !== "zh" && lang !== "en") return;
     window.ruyiaiLang = lang;
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    const url = new URL(location.href);
+    let useQuery = url.searchParams.has("lang");
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
-      // The current page can still switch languages when storage is blocked.
+      useQuery = true;
+      document.addEventListener("click", carryLanguage);
     }
-    const url = new URL(location.href);
-    if (url.searchParams.has("lang") && url.searchParams.get("lang") !== lang) {
+    if (useQuery && url.searchParams.get("lang") !== lang) {
       url.searchParams.set("lang", lang);
       history.replaceState(null, "", url);
     }
