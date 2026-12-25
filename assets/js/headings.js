@@ -89,7 +89,7 @@ export function prepareHeadings(body, item) {
     if (level <= 3) headings.push({ node, label, level });
   });
   for (const [oldId, label] of Object.entries(item.sectionAliases || {})) {
-    const target = aliases.get(slugifyHeadingId(label));
+    const target = aliases.get(label) || aliases.get(slugifyHeadingId(label));
     if (target) aliases.set(oldId, target);
   }
   return { aliases, headings };

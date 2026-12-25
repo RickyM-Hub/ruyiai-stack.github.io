@@ -65,8 +65,7 @@ function entryPoint(key) {
 }
 
 export function href(key, opts = {}) {
-  const query = new URLSearchParams({ page: key });
-  if (en) query.set("lang", "en");
+  const query = new URLSearchParams({ page: key, lang: en ? "en" : "zh" });
   for (const [k, v] of Object.entries(opts)) if (v) query.set(k, v);
   return `${entryPoint(key)}#${query}`;
 }
@@ -100,7 +99,8 @@ export function readRoute() {
     !["docs", "home", "news", "groups", "calendar", "ospp"].includes(page)
   )
     page = initial;
-  let language = params.get("lang") || new URLSearchParams(location.search).get("lang");
+  let language =
+    params.get("lang") || new URLSearchParams(location.search).get("lang") || history.state?.lang;
   try {
     if (!language) language = localStorage.getItem("ruyiai-lang");
     else localStorage.setItem("ruyiai-lang", language === "en" ? "en" : "zh");
@@ -111,7 +111,8 @@ export function readRoute() {
   section = params.get("section");
   document.documentElement.lang = en ? "en" : "zh-CN";
   params.set("page", page);
-  if (language) params.set("lang", en ? "en" : "zh");
+  params.set("lang", en ? "en" : "zh");
   if (hash || initial !== page)
     history.replaceState(history.state, "", href(page, Object.fromEntries(params)));
+  else history.replaceState({ ...history.state, lang: params.get("lang") }, "");
 }

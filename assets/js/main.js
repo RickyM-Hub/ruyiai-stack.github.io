@@ -46,7 +46,8 @@ async function route() {
     if (article) {
       content = await loadArticle(article, en, archived());
       if (current !== revision) return;
-      if (en && section && Object.hasOwn(article.sectionAliases || {}, section)) {
+      const legacyTarget = article.sectionAliases?.[section];
+      if (en && typeof legacyTarget === "string" && legacyTarget !== "docsTitle") {
         content.original = await loadArticle(article, false, archived());
       }
     } else if (loadPage[page]) {
@@ -66,6 +67,8 @@ async function route() {
       ? "RuyiAI · " + t("让 AI 运行在 RISC-V 上", "Run AI on RISC-V")
       : label(page) + " · RuyiAI";
   canvas.innerHTML = navigation() + `<main id="main" tabindex="-1">${render(content)}</main>` + footer();
+  // Use the shared heading ID on subsequent language changes, even for a translated bookmark.
+  if (content?.anchor) params.set("section", content.anchor);
   if ($(".side")) setupIndex();
   if (page === "news") setupJournal();
   if (page === "about") setupContributors();
@@ -83,19 +86,23 @@ async function route() {
   } else window.scrollTo(0, 0);
   markSection();
 }
+function activeDocLink(links) {
+  const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 1;
+  const requested = params.get("section");
+  let current = links[0];
+  for (const link of links) {
+    const id = new URLSearchParams(link.hash.slice(1)).get("section");
+    const top = document.getElementById(id)?.getBoundingClientRect().top;
+    // Short final sections can share the same scroll position at the bottom.
+    if (atEnd && id === requested && top >= $(".mast").offsetHeight && top < innerHeight) return link;
+    if (top < 155) current = link;
+  }
+  return atEnd && scrollY > 0 ? links.at(-1) : current;
+}
 function markSection() {
   const links = all(".toc a");
   if (!links.length) return;
-  const active = $(".ospp")
-    ? osppActiveLink(links)
-    : links
-        .filter(
-          (a) =>
-            document
-              .getElementById(new URLSearchParams(a.hash.slice(1)).get("section"))
-              ?.getBoundingClientRect().top < 155,
-        )
-        .at(-1) || links[0];
+  const active = $(".ospp") ? osppActiveLink(links) : activeDocLink(links);
   for (const a of links) a.classList.toggle("selected", a === active);
 }
 function copiedCode(code) {
@@ -126,7 +133,7 @@ document.addEventListener("click", (e) => {
     !e.shiftKey
   ) {
     modal.close();
-    history.replaceState({ top: scrollY }, "");
+    history.replaceState({ ...history.state, top: scrollY }, "");
     e.preventDefault();
     if (a.href === location.href) history.replaceState(null, "");
     else history.pushState(null, "", a.href);
@@ -148,7 +155,7 @@ document.addEventListener("click", (e) => {
   if ("lang" in d) {
     const opts = { lang: en ? "zh" : "en" };
     if (page === "ospp") {
-      history.replaceState({ top: scrollY }, "");
+      history.replaceState({ ...history.state, top: scrollY }, "");
       opts.section = osppReadingSection();
     }
     change(opts);

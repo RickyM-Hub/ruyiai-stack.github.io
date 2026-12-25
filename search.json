@@ -257,6 +257,10 @@
     "group": "triton",
     "title": ["调试 Triton-RISCV 程序", "Debug"],
     "markdownUrl": "docs/operator-lang/Debug.md",
+    "sectionAliases": {
+      "调试-triton-程序": "docsTitle",
+      "debugging-triton-programs": "docsTitle"
+    },
     "archiveUrl": "docs/operator-lang/archive/debug.md"
   },
   {
@@ -460,6 +464,8 @@
     "group": "blog",
     "markdownUrl": "blog-news/blog/triton-on-riscv/index.md",
     "sectionAliases": {
+      "triton-risc-v-adaptation": "docsTitle",
+      "changes-to-the-triton-main-repository": "Triton-RISCV 源码改动汇总",
       "移植思路和编译策略": "移植的难点",
       "目前的编译策略": "从 Python 到 RISC-V 目标文件",
       "一场小手术": "按需引入后端依赖",
@@ -562,6 +568,7 @@
     "group": "news",
     "markdownUrl": "blog-news/news/ruyiai-2026/index.md",
     "sectionAliases": {
+      "ruyiai2026": "docsTitle",
       "ruyiai面向-risc-v-架构的人工智能系统软件栈": "面向 RISC-V 的 AI 系统软件栈"
     },
     "date": "2026",
@@ -663,6 +670,7 @@
     "group": "events",
     "markdownUrl": "blog-news/events/c4ml-2024/index.md",
     "sectionAliases": {
+      "c4ml2024": "docsTitle",
       "buddy-compiler-在-c4ml-2024-的展示": "Buddy Compiler：从领域专用语言到领域专用架构"
     },
     "date": "2024",
