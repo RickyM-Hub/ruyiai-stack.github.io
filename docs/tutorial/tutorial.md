@@ -2,17 +2,17 @@
 
 ## 模型端到端推理
 
-RuyiAI 当前提供了一条从工具链构建、模型生成到推理执行的端到端流程。整体分为三个步骤：
+以 DeepSeek-R1-Distill-Qwen-1.5B 为例，从源码构建工具链，编译模型并执行推理。
 
-1. 构建工具链
-2. 构建 RAX 模型
-3. 使用 `buddy-cli` 执行模型
+1. 构建 LLVM、MLIR 和 Buddy Compiler。
+2. 将模型编译为 RAX 文件。
+3. 用 `buddy-cli` 加载文件并执行推理。
 
-当前相关能力仍在持续建设和完善中，将逐步提供更便捷的直接安装版本，以降低部署和使用门槛。
+构建选项随 LLVM 版本而异，请以当前 `buddy-mlir` 版本的构建说明和随附的 LLVM 子模块为准。下文各组以 `cd buddy-mlir` 开头的命令均从仓库的上一级目录执行。
 
 ### 1. 构建工具链
 
-RuyiAI 当前依赖底层编译工具链完成模型编译和执行支持，而 Buddy Compiler 则是这一流程中的 AI 编译器核心。使用前，首先需要获取源码并初始化子模块：
+克隆 `buddy-mlir` 仓库，初始化 LLVM 子模块：
 
 ```bash
 $ git clone git@github.com:buddy-compiler/buddy-mlir.git
@@ -20,7 +20,7 @@ $ cd buddy-mlir
 $ git submodule update --init llvm
 ```
 
-随后，需要先构建 LLVM/MLIR/Clang 等基础组件。基础构建方式如下：
+返回仓库的上一级目录，构建 LLVM、MLIR、Clang 和 OpenMP：
 
 ```bash
 $ cd buddy-mlir
@@ -37,7 +37,7 @@ $ cmake -G Ninja ../llvm \
 $ ninja check-clang check-mlir omp
 ```
 
-在完成 LLVM/MLIR 构建后，继续构建 Buddy Compiler：
+再从仓库的上一级目录开始，构建 Buddy Compiler，运行测试并设置环境变量：
 
 ```bash
 $ cd buddy-mlir
@@ -57,13 +57,13 @@ $ export LLVM_MLIR_BUILD_DIR=$PWD/../llvm/build
 $ export PYTHONPATH=${BUDDY_MLIR_BUILD_DIR}/python_packages:${PYTHONPATH}
 ```
 
-这一阶段完成后，即可获得 RuyiAI 所需的基础编译工具能力，并为后续模型生成和执行打下基础。
+后续命令需要用到这些环境变量，请在同一个终端中继续操作。
 
-### 2. 将模型构建为 RAX 格式
+### 2. 生成 RAX 文件
 
-在工具链构建完成后，下一步是使用 Buddy Compiler 将输入模型编译并生成 RAX 模型。RAX 是 RuyiAI 端到端执行流程中的模型格式，用于承载模型经过编译后的执行表示，并作为后续推理执行的输入。
+运行 `build_model.py` 编译模型。生成的 RAX 文件包含推理所需的编译结果。
 
-在 buddy-mlir README 的示例中，可以通过如下命令构建模型：
+从仓库的上一级目录开始，使用示例配置构建模型：
 
 ```bash
 cd buddy-mlir
@@ -72,7 +72,7 @@ python3 tools/buddy-codegen/build_model.py \
   --build-dir build
 ```
 
-如果模型权重位于本地 HuggingFace 风格目录中，也可以通过 `--local-model` 指定本地模型路径。
+如果权重已按 Hugging Face 的目录结构保存在本地，可改用以下命令。在仓库根目录运行，并将 `--local-model` 后的路径替换为实际目录：
 
 ```bash
 python3 tools/buddy-codegen/build_model.py \
@@ -81,11 +81,11 @@ python3 tools/buddy-codegen/build_model.py \
   --local-model /path/to/DeepSeek-R1-Distill-Qwen-1.5B
 ```
 
-从 RuyiAI 的流程角度看，这一步对应的是：**输入模型 → Buddy Compiler 编译 → 生成 RAX 模型**
+示例生成的文件位于 `build/models/deepseek_r1/deepseek_r1.rax`。
 
-### 3. 使用 buddy-cli 执行模型
+### 3. 用 buddy-cli 执行推理
 
-在生成 RAX 模型之后，即可通过 `buddy-cli` 加载模型并执行推理。README 中给出的基础执行示例如下：
+在仓库根目录运行 `buddy-cli`。用 `--model` 指定 RAX 文件，用 `--prompt` 传入提示词：
 
 ```bash
 ./build/bin/buddy-cli \
@@ -93,7 +93,7 @@ python3 tools/buddy-codegen/build_model.py \
   --prompt "Tell me a joke in 200 words."
 ```
 
-如果需要绑定 NUMA 节点和 CPU 核心：
+如需绑定 NUMA 节点和 CPU 核心，请按本机配置调整以下参数：
 
 ```bash
 # Equivalent to: numactl --cpunodebind=0,1,2,3 --interleave=0,1,2,3 taskset -c 0-47
@@ -104,4 +104,4 @@ python3 tools/buddy-codegen/build_model.py \
   --prompt "Tell me a joke in 200 words."
 ```
 
-RuyiAI 当前的基本使用方式可以明确概括 Buddy Compiler 负责模型编译并生成 RAX，`buddy-cli` 负责加载 RAX 并完成推理执行。
+更换提示词时，直接复用已生成的 RAX 文件即可。
