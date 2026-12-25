@@ -554,8 +554,7 @@
       "A poster from Bologna illustrating the end-to-end Buddy Compiler pipeline, optimizations and results."
     ],
     "slides": 1,
-    "pdf": "assets/media/risc-v-eu-2026.pdf",
-    "filename": "RISC-V_EU_2026.pdf",
+    "pdf": "docs/insights/RISC-V_EU_2026.pdf",
     "size": 2304411
   },
   {

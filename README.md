@@ -57,7 +57,7 @@ Markdown 图片和文内链接以当前 Markdown 文件为基准，方便在 Git
 ![RuyiAI 系统软件栈总体架构](./images/overview-2.webp)
 ```
 
-公共图片、字体、幻灯片和媒体分别放在 `assets/images/`、`assets/fonts/`、`assets/slides/` 和 `assets/media/`。`search.json` 中的资源路径以仓库根目录为基准。已有 PDF 可直接引用。幻灯片按页码保存为 `assets/slides/<小写文章 ID>/1.webp` 等文件。
+公共图片、字体、幻灯片和媒体分别放在 `assets/images/`、`assets/fonts/`、`assets/slides/` 和 `assets/media/`。`search.json` 中的资源路径以仓库根目录为基准。已发布的 PDF 保留原地址，例如欧洲峰会海报 `docs/insights/RISC-V_EU_2026.pdf`，避免旧链接失效。幻灯片按页码保存为 `assets/slides/<小写文章 ID>/1.webp` 等文件。
 
 ## 社区与网站维护
 
