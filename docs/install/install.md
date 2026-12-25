@@ -1,47 +1,50 @@
-## Overview
+## 选择安装包
 
-`buddy-mlir` 预编译发布产物提供两类安装包：
+根据开发任务选择 `buddy-mlir` 发布的安装包：
 
-- Python wheel：提供 Python API、`buddy_mlir` 绑定以及 `buddy-opt` 等命令行工具。
-- C++ 压缩包：提供 Buddy/LLVM/MLIR 工具链、头文件和静态库。
+- **Python wheel**：用于导入 PyTorch 模型，包含 Python API、`buddy_mlir` 绑定和 `buddy-opt` 等命令行工具。
+- **C++ 压缩包**：用于开发 C++ 应用，包含 Buddy、LLVM 和 MLIR 工具链，以及头文件和静态库。
 
-## 安装 Python 支持库
+## 安装 Python 工具包
 
-### Prerequisites
+### 准备环境
 
-建议先创建虚拟环境：
+先创建并激活虚拟环境：
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-使用 Buddy 前端导入 PyTorch 模型需要先安装 PyTorch。请以官方安装页为准：https://pytorch.org/get-started/locally/
+使用 Buddy Compiler 前端导入模型前，请按[官方安装指南](https://pytorch.org/get-started/locally/)安装 PyTorch。
 
-最简单的 CPU 版本安装方式如下：
+以 CPU 版为例：
 
 ```bash
 python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
 ```
 
-对于 RISC-V, 由于 PyTorch 官方尚未支持 RISC-V, 可以自行从源码构建或者直接使用第三方构建：https://community-ci.openruyi.cn/pypi/riscv64/dev/+simple/torch/
+在 RISC-V 上，可以从源码构建 PyTorch，也可以选用[社区提供的 riscv64 安装包](https://community-ci.openruyi.cn/pypi/riscv64/dev/+simple/torch/)。
 
-然后请前往 [release](https://github.com/buddy-compiler/buddy-mlir/releases) 页面，安装与您的 Python 版本和系统架构匹配的 wheel。
+在 [buddy-mlir 发布页](https://github.com/buddy-compiler/buddy-mlir/releases)选择与系统架构和 Python 版本匹配的 wheel。以下两条命令按环境任选其一。
 
-例如对于 `x86_64 + Python 3.10`：
+`x86_64`，Python 3.10：
+
 ```bash
 python -m pip install \
   https://github.com/buddy-compiler/buddy-mlir/releases/download/v0.0.1/buddy-0.0.1-cp310-cp310-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
 ```
 
-例如对于 `riscv64 + Python 3.12`：
+`riscv64`，Python 3.12：
 
 ```bash
 python -m pip install \
   https://github.com/buddy-compiler/buddy-mlir/releases/download/v0.0.1/buddy-0.0.1-cp312-cp312-manylinux_2_39_riscv64.whl
 ```
 
-安装完成后，可以通过下面的命令检测是否安装成功。
+### 验证安装
+
+确认 Python 可以导入相关模块，并检查 `buddy-opt` 的版本：
 
 ```bash
 python -c "import buddy; import buddy_mlir; print('buddy: ok')"
@@ -49,15 +52,15 @@ python -c "from buddy_mlir import ir; print('buddy_mlir ok')"
 buddy-opt --version
 ```
 
-## 导入 DeepseekR1 模型
+## 导入 DeepSeek-R1 蒸馏模型
 
-首先安装两个 python 依赖
+安装示例脚本所需的两个 Python 依赖：
 
 ```
 pip install numpy transformers==4.56.2
 ```
 
-然后准备下面的 `import-deepseek-r1.py` 脚本并直接运行
+将以下代码保存为 `import-deepseek-r1.py`，运行脚本导入 DeepSeek-R1-Distill-Qwen-1.5B：
 
 ```py
 import torch
@@ -190,7 +193,7 @@ with torch.no_grad():
         print(driver_decode.construct_main_graph(True), file=module_file)
 ```
 
-编译结束后应得的产物如下
+导入后，检查输出目录中的权重数据和预填充、解码阶段的 MLIR 文件。示例目录如下：
 
 ```
 6.7G Apr 22 03:35 arg0.data

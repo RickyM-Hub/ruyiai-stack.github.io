@@ -11,7 +11,7 @@
 
 ### 文件结构
 
-IMEDialect 示例文件夹包含以下关键文件：
+`IMEDialect` 示例目录包含以下文件：
 
 **MLIR 源文件：**
 - **`vmadot.mlir`、`vmadotu.mlir`、`vmadotsu.mlir`、`vmadotus.mlir`、`vfmadot.mlir`**：演示每个 IME 操作的最小 MLIR 文件。用于验证汇编代码生成。
@@ -19,16 +19,16 @@ IMEDialect 示例文件夹包含以下关键文件：
 
 **运行时和构建文件：**
 - **`runtime_*.c`**：C 运行时文件，提供 `main()` 入口点、矩阵初始化和硬件测试的结果验证。
-- **`makefile`**：构建自动化，用于生成降级后的 MLIR、LLVM IR 和汇编代码。
+- **`makefile`**：定义生成转换后的 MLIR、LLVM IR 和汇编代码的构建规则。
 - **`build_all_tests.sh`**：一次性构建所有硬件测试可执行文件的便捷脚本。
 
 ## 简介
 
-IME 方言提供了映射到 SpacemiT 的 RISC-V 智能矩阵扩展的 MLIR 操作。
+IME 方言用 MLIR 操作表示 SpacemiT 的 RISC-V 智能矩阵扩展指令。
 
 ### 矩阵操作
 
-所有 IME 指令执行以下核心矩阵乘累加操作：
+这些指令都执行矩阵乘累加：
 
 ```
 C (M×N) += A (M×K) × B (K×N)
@@ -40,7 +40,7 @@ C (M×N) += A (M×K) × B (K×N)
 - **B (vs2)**：右操作数矩阵（int8/int4/int16 或 fp16/fp8/fp4/bfp16）
 - **C (vd)**：累加器/结果矩阵（整数操作为 int32，浮点操作为 fp16/bfp16）
 
-### 按配置划分的矩阵维度
+### 不同配置下的矩阵维度
 
 IME 操作的固定分块大小由 VLEN（向量寄存器长度）决定：
 
@@ -56,7 +56,7 @@ IME 操作的固定分块大小由 VLEN（向量寄存器长度）决定：
 
 ### 前置条件
 
-开始之前，请确保已安装以下前置条件：
+安装下列依赖：
 
 ```bash
 # 下载并设置 SpacemiT 交叉编译工具链
@@ -67,7 +67,7 @@ export PATH=$PWD/spacemit-toolchain-linux-glibc-x86_64-v1.1.2/bin:$PATH
 
 ### 1. 构建支持 IME 的 buddy-mlir
 
-在开始尝试 IR 级别的示例之前，请确保已完成[入门部分](../../README.md)。
+运行中间表示（IR）示例前，请按[快速开始](https://buddy.ruyiai.org/getting-started.html?lang=zh)完成工具链构建。
 
 
 ### 2. 构建和测试 IME 示例
@@ -78,31 +78,31 @@ export PATH=$PWD/spacemit-toolchain-linux-glibc-x86_64-v1.1.2/bin:$PATH
 cd buddy-mlir/examples/IMEDialect
 ```
 
-#### 选项 A：验证汇编生成（快速测试）
+#### 方式 A：检查汇编输出
 
-使用此选项验证 IME 操作是否正确降级为 RISC-V 汇编。这使用最小的 `*.mlir` 文件。
+使用最小的 `*.mlir` 示例，检查编译器是否将 IME 操作转换为预期的 RISC-V 指令。
 
-**生成降级后的 MLIR：**
+生成转换后的 MLIR：
 ```bash
 make vmadot-lower
 ```
-这将生成包含降级表示的 `log.mlir`。
+输出文件为 `log.mlir`。
 
 **生成 LLVM IR：**
 ```bash
 make vmadot-translate
 ```
-这将生成包含 LLVM IR 代码的 `log.ll`。
+输出文件为 `log.ll`。
 
 **生成汇编：**
 ```bash
 make vmadot-asm
 ```
-这将生成包含 RISC-V 汇编的 `log.s`。您可以检查此文件以验证 IME 指令生成是否正确。
+打开 `log.s`，检查生成的 IME 汇编指令。
 
-#### 选项 B：构建硬件测试可执行文件（完整测试）
+#### 方式 B：构建真机测试程序
 
-使用此选项构建可在 SpacemiT 硬件上运行的可执行文件，带有打印输出用于验证。这使用包含矩阵打印功能的 `*_print_test.mlir` 文件。
+使用 `*_print_test.mlir` 构建可在 SpacemiT 硬件上运行的程序。程序会打印矩阵，便于核对计算结果。
 
 **构建单个测试可执行文件：**
 ```bash
@@ -120,13 +120,13 @@ make vmadotus-run  # 生成 vmadotus.s 和 vmadotus_test 可执行文件
 
 这将生成可执行二进制文件：`vmadot_test`、`vmadotu_test`、`vmadotsu_test`、`vmadotus_test`
 
-> **注意**：`-run` 目标需要 SpacemiT 交叉编译器（`riscv64-unknown-linux-gnu-gcc`）在您的 PATH 中。
+> 构建 `-run` 目标前，请将 SpacemiT 交叉编译器 `riscv64-unknown-linux-gnu-gcc` 所在目录加入 `PATH`。
 
 ---
 
-## 在硬件上运行
+## 在真机上运行
 
-编译测试可执行文件后，您可以在 SpacemiT 硬件上运行它们：
+将编译好的程序复制到 SpacemiT 设备，再在设备上运行。
 
 **步骤 1：将文件传输到硬件**
 
@@ -154,7 +154,7 @@ cd /path/to/test_dir/
 - 预期结果和计算结果
 - 验证状态（通过/失败）
 
-**注意**：`vfmadot` 浮点指令测试目前还不能作为独立二进制文件执行，仅可用于汇编生成和检查。
+**限制：** 目前 `vfmadot` 浮点指令测试只支持生成和检查汇编，不能独立执行。
 
 
 

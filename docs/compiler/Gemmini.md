@@ -1,6 +1,6 @@
-Gemmini 项目正在开发一个全系统、全栈的深度神经网络硬件探索与评估平台。Gemmini 使架构师能够深入了解系统和软件栈的不同组件（不仅仅是加速器本身）如何交互影响整体 DNN 性能。
+Gemmini 是用于设计和评估深度神经网络加速器的平台。研究人员可以结合处理器、存储系统和软件栈，分析各组件对整体性能的影响。
 
-Gemmini 是 [Chipyard](https://github.com/ucb-bar/chipyard) 生态系统的一部分，使用 [Chisel](https://www.chisel-lang.org/) 硬件描述语言开发。本文档旨在为想在 [buddy-mlir](https://github.com/buddy-compiler/buddy-mlir) 项目中尝试 Gemmini 的初学者提供信息。我们从以下几个方面进行介绍：
+Gemmini 属于 [Chipyard](https://github.com/ucb-bar/chipyard) 生态，使用 [Chisel](https://www.chisel-lang.org/) 硬件描述语言开发。以下从三个方面介绍如何在 [buddy-mlir](https://github.com/buddy-compiler/buddy-mlir) 中使用 Gemmini：
 
 - Gemmini 架构
 - Chipyard 中的 Gemmini
@@ -8,17 +8,17 @@ Gemmini 是 [Chipyard](https://github.com/ucb-bar/chipyard) 生态系统的一�
 
 ### Gemmini 架构
 
-<img src="/docs/compiler/gemmini-arch.png" style="zoom: 67%;" />
+<img src="./images/gemmini-arch.png" alt="Gemmini 加速器的脉动阵列、暂存存储器和累加器" style="zoom: 67%;" />
 
-Gemmini 作为 RoCC 加速器实现，使用非标准的 RISC-V 自定义指令。Gemmini 单元使用 Rocket 或 BOOM *tile* 的 RoCC 端口，默认通过系统总线（即直接连接到 L2 缓存）接入存储系统。
+Gemmini 通过 Rocket 或 BOOM 处理器核的 RoCC 端口接入系统，使用 RISC-V 自定义指令。默认配置下，加速器经系统总线直接连接 L2 缓存。
 
-加速器的核心是一个执行矩阵乘法的脉动阵列。默认情况下，矩阵乘法支持*输出固定*和*权重固定*两种数据流，程序员可以在运行时选择。不过，数据流也可以在设计生成时固化。
+核心脉动阵列执行矩阵乘法。默认可在运行时选择输出固定或权重固定两种数据流，也可以在生成硬件时固定其中一种。
 
-脉动阵列的输入和输出存储在一个显式管理的暂存器中，由分块 SRAM 组成。DMA 引擎负责在主存（对主机 CPU 可见）和暂存器之间传输数据。
+输入和输出存放在由多组 SRAM 构成的暂存存储器中。软件显式管理这块存储空间，DMA 引擎负责在它与主存之间传输数据。
 
-由于权重固定数据流需要在脉动阵列外部有一个累加器，我们添加了一个最终的 SRAM 块，配备了加法器单元，可以在概念上视为暂存器内存空间的扩展。脉动阵列可以将结果存储到累加器的任意地址，也可以从累加器的任意地址读取新输入。DMA 引擎也可以在累加器和主存之间直接传输数据，这在加载偏置时经常需要。
+权重固定模式需要在阵列外累加部分和。Gemmini 为此增加了一块带加法器的 SRAM，扩展了暂存空间。阵列可以在累加器中读写数据，DMA 也能直接在累加器和主存之间传输数据，例如加载偏置。
 
-Gemmini 还包括外围电路，可选择性地应用激活函数（如 ReLU 或 ReLU6）、按 2 的幂次缩放结果以支持量化工作负载，或在将矩阵送入脉动阵列之前进行转置以支持输出固定数据流。
+外围电路可执行 ReLU、ReLU6 等激活函数，按 2 的幂缩放量化结果，或在矩阵进入阵列前转置数据以支持输出固定模式。
 
 **架构和 ISA 的详细信息请参阅** **[gemmini](https://github.com/ucb-bar/gemmini#architecture)** **项目。**
 
@@ -36,7 +36,7 @@ Gemmini 还包括外围电路，可选择性地应用激活函数（如 ReLU 或
 
       此仓库构建 libgemmini.so，可以动态链接到 Spike 以支持执行自定义 Gemmini 指令。
 
-由于 `gemmini-rocc-tests` 和 `libgemmini` 都是 gemmini 的子模块，我们以 `gemmini` 作为根目录。
+`gemmini-rocc-tests` 和 `libgemmini` 都是 `gemmini` 的子模块。下面的路径均以 `gemmini` 为根目录。
 
 在 `scripts/build-spike.sh` 中，有以下逻辑：
 
@@ -48,7 +48,7 @@ make -C software/libgemmini clean
 make -C software/libgemmini install
 ```
 
-此脚本确保 `libgemmini/gemmini_params.h` 和 `gemmini-rocc-tests/include/gemmini.h` 始终一致，并重新编译 `spike` 所依赖的 `libgemmini.so`。因此，我们只需关注仓库 `gemmini-rocc-tests`。该仓库中有两个重要的头文件：
+脚本将 `software/gemmini-rocc-tests/include/gemmini_params.h` 复制到 `software/libgemmini/gemmini_params.h`，随后重新构建并安装 Spike 依赖的 `libgemmini.so`。下面介绍 `gemmini-rocc-tests` 中的两个头文件：
 
 - `gemmini.h`
 
@@ -70,7 +70,7 @@ make -C software/libgemmini install
 
 对于 `gemmini` 项目，完整的构建逻辑如下：
 
-1. 运行 `scripts/setup-paths.sh` 脚本，完成配置文件的复制（符号链接），然后我们就有了 `configs` 文件夹。共有四个配置文件会被复制到新目录。
+1. 运行 `scripts/setup-paths.sh`，在 `configs` 目录中创建指向四个配置文件的符号链接。
 
    1. `src/main/scala/gemmini/Configs.scala`
       1.    -> `configs/GemminiDefaultConfigs.scala`
@@ -125,7 +125,7 @@ make -C software/libgemmini install
    make -j$j ${debug} CONFIG=CustomGemminiSoCConfig
    ```
 
-   这里提到的 `CustomGemminiSoCConfig` 出现在上面的配置文件 `configs/SoCConfigs.scala` 中。此外，我们注意到这两个脚本中的 `help()` 函数：
+   `CustomGemminiSoCConfig` 定义在 `configs/SoCConfigs.scala` 中。两个脚本的 `help()` 函数说明了构建所用的配置：
 
    ```shell
    # build-verilator.sh
@@ -143,18 +143,18 @@ make -C software/libgemmini install
    }
    ```
 
-   它们都表明在编译时，我们匹配的是 `configs/GemminiCustomConfigs.scala` 中的 `customConfig`。当我们后续需要修改 Gemmini 配置时，应该：
+   两个模拟器都使用 `configs/GemminiCustomConfigs.scala` 中的 `customConfig`。如需调整 Gemmini 配置，请按以下步骤操作：
 
    1. 将新配置赋给 `customConfig`。
    2. 重新运行 `build-spike.sh` 使其生效。
 
 ### buddy-mlir 中的 Gemmini
 
-[Buddy-mlir](https://github.com/buddy-compiler/buddy-mlir) 是一个基于 MLIR 的编译器框架，旨在从 DSL（领域特定语言）到 DSA（领域特定架构）的协同设计生态系统。
+[buddy-mlir](https://github.com/buddy-compiler/buddy-mlir) 是基于 MLIR 的编译器框架，支持领域专用语言（DSL）与领域专用架构（DSA）的协同设计。
 
 #### Gemmini 方言
 
-Gemmini 方言是面向 RISC-V Gemmini 扩展的基础方言。
+Gemmini 方言用 MLIR 操作表示 RISC-V 上的 Gemmini 扩展指令。
 
 ##### 操作定义
 
@@ -231,7 +231,7 @@ if (auto op = dyn_cast<::buddy::gemmini::ComputeAccumulated_IntrOp>(opInst)) {
 }
 ```
 
-可以清楚看到，如果 `opInst` 的类型是 `::buddy::gemmini::ComputeAccumulated_IntrOp`，那么我们会尝试将其替换为 `llvm::Intrinsic::riscv_compute_accumulated`。实际上，在文件 `backend/include/llvm/IR/IntrinsicsRISCVBuddyExt.td` 中，我们定义了 `RISC-V buddy 扩展`。构建完成后，可以在 `build/backend/include/llvm/IR/IntrinsicsRISCV.h` 中找到扩展的 RISC-V 指令集，其中包含我们之前定义的自定义指令。
+当 `opInst` 的类型为 `::buddy::gemmini::ComputeAccumulated_IntrOp` 时，转换规则尝试用 `llvm::Intrinsic::riscv_compute_accumulated` 替换它。Buddy Compiler 的 RISC-V 扩展定义在 `backend/include/llvm/IR/IntrinsicsRISCVBuddyExt.td` 中。构建完成后，可在 `build/backend/include/llvm/IR/IntrinsicsRISCV.h` 查看生成的自定义指令声明。
 
 ```c++
 namespace llvm {
@@ -265,13 +265,13 @@ enum RISCVIntrinsics : unsigned {
 } // namespace llvm
 ```
 
-#### Pass
+#### 编译变换（Pass）
 
-##### Linalg 降级
+##### 从 Linalg 转换到 Gemmini
 
-主要逻辑在 `midend/lib/Conversion/LowerLinalgToGemmini/LowerLinalgToGemmini.cpp` 中。此文件定义了从 `linalg` 方言到 `gemmini` 方言的降级逻辑。
+主要逻辑在 `midend/lib/Conversion/LowerLinalgToGemmini/LowerLinalgToGemmini.cpp` 中。此文件定义了从 `linalg` 方言到 `gemmini` 方言的转换逻辑。
 
-主要包括以下算子的降级（由于 gemmini 的脉动阵列架构适合矩阵乘法，这些常见算子被降级到 gemmini）：
+Gemmini 的脉动阵列适合矩阵乘法。以下转换将矩阵乘法、卷积等运算映射到 Gemmini 操作：
 
 - `linalg::MatmulOp - MatmulLowering`
   - 使用 `gemmini::TileMatMulOp` 替换。
@@ -284,17 +284,14 @@ enum RISCVIntrinsics : unsigned {
 - `linalg::BatchMatmulOp - BatchMatMulOpLowering`
   - 提取 batch 维度并遍历 `linalg::MatmulOp`。
 
-具体实现请查看上述文件，此处不再赘述。
+各条重写规则的实现见上方源文件。
 
-##### Gemmini 降级
+##### 从 Gemmini 操作转换到内建操作
 
-主要逻辑在 `midend/lib/Dialect/Gemmini/Transforms/LegalizeForLLVMExport.cpp` 中。此文件定义了所有 `gemmini 操作` 的降级逻辑，将 `gemmini 操作` 替换为 `gemmini 内置操作`。具体实现请查看此文件。这里我们重点关注最后两个函数：
+`midend/lib/Dialect/Gemmini/Transforms/LegalizeForLLVMExport.cpp` 定义了如何将 Gemmini 普通操作转换为内建操作。重点看文件末尾的两个函数：
 
-- `configureGemminiLegalizeForExportTarget`
-  - 此函数说明降级后，所有 `gemmini 操作` 都是非法的，而 `gemmini 内置操作` 是合法的。
-  - 这表明完成所有降级后，只会保留 `gemmini 内置操作`，`gemmini 操作` 将不再出现。
-- `populateGemminiLegalizeForLLVMExportPatterns`
-  - 此函数定义降级模式，将所有 `gemmini 操作` 的降级添加到模式中。
+- `configureGemminiLegalizeForExportTarget` 设置转换目标：Gemmini 普通操作必须全部转换，内建操作可以保留。
+- `populateGemminiLegalizeForLLVMExportPatterns` 注册完成这些转换所需的重写规则。
 
 ```c++
 void mlir::configureGemminiLegalizeForExportTarget(
@@ -340,7 +337,7 @@ void mlir::populateGemminiLegalizeForLLVMExportPatterns(
 }
 ```
 
-同时，我们注意到前面的 `print` 没有对应的 `lowering` 函数，上述文件中也没有 `runOnOperation` 函数。最终，我们在 `midend/lib/Conversion/LowerGemmini/LowerGemminiPass.cpp` 文件中找到了这些缺失的部分（**实际上，我认为这两个文件应该合并为一个**）。
+`print` 的转换逻辑和 `runOnOperation` 位于 `midend/lib/Conversion/LowerGemmini/LowerGemminiPass.cpp`。
 
 ```c++
 void LowerGemminiToLLVMPass::runOnOperation() {
@@ -374,7 +371,7 @@ void LowerGemminiToLLVMPass::runOnOperation() {
 }
 ```
 
-#### Translation（翻译）
+#### 生成 LLVM IR
 
 主要逻辑在 `midend/lib/Target/LLVMIR/Dialect/Gemmini/GemminiToLLVMIRTranslation.cpp` 中。此文件实现了从 `Gemmini 方言` 到 `LLVM IR` 的翻译接口。由于代码量较少，我们直接列出：
 
@@ -414,64 +411,64 @@ void buddy::registerGemminiDialectTranslation(MLIRContext &context) {
 }
 ```
 
-我们发现下面有两个 `registration` 函数，实际的转换逻辑在 `convertOperation()` 函数中。这里，我们再次遇到了熟悉的 `Gemmini/GemminiConversions.inc`。如前所述，此文件指导如何转换 `gemmini 内置操作`。有趣的是，在 gemmini 降级过程中，`gemmini 操作` 被消除了，但 `gemmini 内置操作` 仍然存在。在这个阶段，我们将它们完全转换为 `LLVM IR`。
+两个注册函数负责接入转换接口。实际转换由 `convertOperation()` 执行：它根据 `Gemmini/GemminiConversions.inc` 中的规则，将剩余的 Gemmini 内建操作转换为 LLVM IR。
 
 #### 执行
 
-有三种方式与 `gemmini 方言` 交互。我们在下面演示三个典型示例，可以在 `examples/GemminiDialect/` 中找到它们：
+`examples/GemminiDialect/` 目录中有三组示例，分别演示不同的调用方式：
 
 - `performance-test.c`
 
   调用 `gemmini-rocc-tests/include/gemmini.h` 中的函数。这直接调用 gemmini 封装的接口，与 MLIR 无关。
 
-  ```makefile
-  c-matmul-32x32-gemmini-run:
-      @riscv64-unknown-linux-gnu-gcc performance-test.c \
-      -I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests/include \
-      -I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests  \
-      -DMATMUL=1 -O2 -static
-      @spike --extension=gemmini pk a.out
-  ```
+```makefile
+c-matmul-32x32-gemmini-run:
+	@riscv64-unknown-linux-gnu-gcc performance-test.c \
+	-I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests/include \
+	-I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests  \
+	-DMATMUL=1 -O2 -static
+	@spike --extension=gemmini pk a.out
+```
 
 - `performance-test.cpp`
 
-  通过 MLIR 编写接口函数，降级生成共享库，然后在 CPP 文件中调用链接库中的函数。
+  通过 MLIR 编写接口函数，转换生成共享库，然后在 CPP 文件中调用链接库中的函数。
 
-  ```makefile
-  linalg-matmul-32x32-cpu-run:
-      @${BUDDY_OPT} ./ciface.mlir \
-      -llvm-request-c-wrappers \
-      -convert-linalg-to-loops \
-      -lower-affine -convert-scf-to-cf \
-      -convert-vector-to-llvm -finalize-memref-to-llvm \
-      -convert-arith-to-llvm \
-      -lower-gemmini \
-      -convert-func-to-llvm -reconcile-unrealized-casts | \
-      ${BUDDY_TRANSLATE} -buddy-to-llvmir | \
-      ${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
-          -mattr=+buddyext,+D -float-abi=hard \
-          -o log.o
-      @riscv64-unknown-linux-gnu-g++ log.o -DMATMUL=1 \
-      -DDIALECT=1 performance-test.cpp \
-      -O2 -static -o a.out -I${INTERFACES}
-      @spike --extension=gemmini pk a.out
-  ```
+```makefile
+linalg-matmul-32x32-cpu-run:
+	@${BUDDY_OPT} ./ciface.mlir \
+	-llvm-request-c-wrappers \
+	-convert-linalg-to-loops \
+	-lower-affine -convert-scf-to-cf \
+	-convert-vector-to-llvm -finalize-memref-to-llvm \
+	-convert-arith-to-llvm \
+	-lower-gemmini \
+	-convert-func-to-llvm -reconcile-unrealized-casts | \
+	${BUDDY_TRANSLATE} -buddy-to-llvmir | \
+	${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
+		-mattr=+buddyext,+D -float-abi=hard \
+		-o log.o
+	@riscv64-unknown-linux-gnu-g++ log.o -DMATMUL=1 \
+	-DDIALECT=1 performance-test.cpp \
+	-O2 -static -o a.out -I${INTERFACES}
+	@spike --extension=gemmini pk a.out
+```
 
 - `batch_matmul.mlir`
 
   直接使用 MLIR 编写 `main` 函数，无需与 C/C++ 代码交互。
 
-  ```makefile
-  gemmini-linalg-batch-matmul-run:
-      @${BUDDY_OPT} ./batch_matmul.mlir \
-          -convert-linalg-to-gemmini \
-          -expand-strided-metadata\
-          -convert-linalg-to-loops \
-          -lower-gemmini | \
-      ${BUDDY_TRANSLATE} -buddy-to-llvmir | \
-      ${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
-          -mattr=+buddyext,+D -float-abi=hard \
-          -o log.o
-      @riscv64-unknown-linux-gnu-gcc log.o -O2 -static -o a.out
-      @spike --extension=gemmini pk a.out
-  ```
+```makefile
+gemmini-linalg-batch-matmul-run:
+	@${BUDDY_OPT} ./batch_matmul.mlir \
+		-convert-linalg-to-gemmini \
+		-expand-strided-metadata\
+		-convert-linalg-to-loops \
+		-lower-gemmini | \
+	${BUDDY_TRANSLATE} -buddy-to-llvmir | \
+	${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
+		-mattr=+buddyext,+D -float-abi=hard \
+		-o log.o
+	@riscv64-unknown-linux-gnu-gcc log.o -O2 -static -o a.out
+	@spike --extension=gemmini pk a.out
+```

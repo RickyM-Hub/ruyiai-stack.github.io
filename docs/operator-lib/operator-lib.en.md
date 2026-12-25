@@ -2,7 +2,7 @@
 
 The RuyiAI Operator Library targets efficient operator execution needs in AI computing and builds a unified operator support system that is tightly coordinated with the compilation pipeline. After graph-representation fusion and compilation processing, generated operator representations are further connected to the operator library, which provides implementation, adaptation, and invocation capabilities. This closes the key loop from graph compilation to operator execution. Through deep collaboration with the compiler, the RuyiAI Operator Library not only carries low-level operator implementations, but also plays a critical role in connecting model representation, compilation outputs, and target hardware execution.
 
-![RuyiAI Operator Library](/docs/operator-lib/operator-lib.png)
+![RuyiAI Operator Library](./images/operator-lib.png)
 
 The capabilities of the RuyiAI Operator Library mainly come from three sources. First, **vendor-customized operators** for specific hardware platforms, used to fully exploit the performance advantages of specialized architectures and extension instructions. Second, **porting and reuse of existing high-performance operator libraries**, which brings mature operator capabilities into a unified system and improves baseline coverage and performance. Third, **AI-generated operators** based on automation techniques, which improve new-operator construction efficiency and platform adaptation capability. Through multi-source integration, the RuyiAI Operator Library is gradually forming an open, extensible, and continuously evolving operator implementation system.
 

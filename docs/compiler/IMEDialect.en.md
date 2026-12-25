@@ -67,7 +67,7 @@ export PATH=$PWD/spacemit-toolchain-linux-glibc-x86_64-v1.1.2/bin:$PATH
 
 ### 1. Build buddy-mlir with IME Support
 
-Before you start trying the IR level examples, please make sure you have completed the [get started part](../../README.md).
+Before you start trying the IR level examples, please make sure you have completed the [get started part](https://github.com/buddy-compiler/buddy-mlir/blob/main/README.md).
 
 
 ### 2. Build and Test IME Examples

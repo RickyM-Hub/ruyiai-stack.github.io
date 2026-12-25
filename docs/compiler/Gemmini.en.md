@@ -8,7 +8,7 @@ Gemmini is part of the [Chipyard](https://github.com/ucb-bar/chipyard) ecosystem
 
 ### Architecture of Gemmini
 
-<img src="/docs/compiler/gemmini-arch.png" style="zoom: 67%;" />
+<img src="./images/gemmini-arch.png" alt="Gemmini architecture" style="zoom: 67%;" />
 
 Gemmini is implemented as a RoCC accelerator with non-standard RISC-V custom instructions. The Gemmini unit uses the RoCC port of a Rocket or BOOM *tile*, and by default connects to the memory system through the System Bus (i.e., directly to the L2 cache).
 
@@ -425,54 +425,54 @@ There are three ways to interact with `gemmini dialect`. We demonstrate three ty
 
   Invoking functions from `gemmini-rocc-tests/include/gemmini.h`. This directly calls the interfaces encapsulated by gemmini, and has nothing to do with MLIR.
 
-  ```makefile
-  c-matmul-32x32-gemmini-run:
-      @riscv64-unknown-linux-gnu-gcc performance-test.c \
-      -I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests/include \
-      -I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests  \
-      -DMATMUL=1 -O2 -static
-      @spike --extension=gemmini pk a.out
-  ```
+```makefile
+c-matmul-32x32-gemmini-run:
+	@riscv64-unknown-linux-gnu-gcc performance-test.c \
+	-I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests/include \
+	-I${RISCV}/../../generators/gemmini/software/gemmini-rocc-tests  \
+	-DMATMUL=1 -O2 -static
+	@spike --extension=gemmini pk a.out
+```
 
 - `performance-test.cpp `
 
   Writing interface functions through MLIR, lowering to generate a shared library, and then calling functions from the linked library in a CPP file.
 
-  ```makefile
-  linalg-matmul-32x32-cpu-run:
-      @${BUDDY_OPT} ./ciface.mlir \
-      -llvm-request-c-wrappers \
-      -convert-linalg-to-loops \
-      -lower-affine -convert-scf-to-cf \
-      -convert-vector-to-llvm -finalize-memref-to-llvm \
-      -convert-arith-to-llvm \
-      -lower-gemmini \
-      -convert-func-to-llvm -reconcile-unrealized-casts | \
-      ${BUDDY_TRANSLATE} -buddy-to-llvmir | \
-      ${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
-          -mattr=+buddyext,+D -float-abi=hard \
-          -o log.o
-      @riscv64-unknown-linux-gnu-g++ log.o -DMATMUL=1 \
-      -DDIALECT=1 performance-test.cpp \
-      -O2 -static -o a.out -I${INTERFACES}
-      @spike --extension=gemmini pk a.out
-  ```
+```makefile
+linalg-matmul-32x32-cpu-run:
+	@${BUDDY_OPT} ./ciface.mlir \
+	-llvm-request-c-wrappers \
+	-convert-linalg-to-loops \
+	-lower-affine -convert-scf-to-cf \
+	-convert-vector-to-llvm -finalize-memref-to-llvm \
+	-convert-arith-to-llvm \
+	-lower-gemmini \
+	-convert-func-to-llvm -reconcile-unrealized-casts | \
+	${BUDDY_TRANSLATE} -buddy-to-llvmir | \
+	${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
+		-mattr=+buddyext,+D -float-abi=hard \
+		-o log.o
+	@riscv64-unknown-linux-gnu-g++ log.o -DMATMUL=1 \
+	-DDIALECT=1 performance-test.cpp \
+	-O2 -static -o a.out -I${INTERFACES}
+	@spike --extension=gemmini pk a.out
+```
 
 - `batch_matmul.mlir`
 
   Directly writing the `main` function using MLIR, without the need for interaction with C/C++ code.
 
-  ```makefile
-  gemmini-linalg-batch-matmul-run:
-      @${BUDDY_OPT} ./batch_matmul.mlir \
-          -convert-linalg-to-gemmini \
-          -expand-strided-metadata\
-          -convert-linalg-to-loops \
-          -lower-gemmini | \
-      ${BUDDY_TRANSLATE} -buddy-to-llvmir | \
-      ${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
-          -mattr=+buddyext,+D -float-abi=hard \
-          -o log.o
-      @riscv64-unknown-linux-gnu-gcc log.o -O2 -static -o a.out
-      @spike --extension=gemmini pk a.out
-  ```
+```makefile
+gemmini-linalg-batch-matmul-run:
+	@${BUDDY_OPT} ./batch_matmul.mlir \
+		-convert-linalg-to-gemmini \
+		-expand-strided-metadata\
+		-convert-linalg-to-loops \
+		-lower-gemmini | \
+	${BUDDY_TRANSLATE} -buddy-to-llvmir | \
+	${BUDDY_LLC} -filetype=obj -mtriple=riscv64 \
+		-mattr=+buddyext,+D -float-abi=hard \
+		-o log.o
+	@riscv64-unknown-linux-gnu-gcc log.o -O2 -static -o a.out
+	@spike --extension=gemmini pk a.out
+```

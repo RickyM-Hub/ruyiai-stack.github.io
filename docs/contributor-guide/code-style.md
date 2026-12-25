@@ -1,12 +1,12 @@
 ## C++ 代码格式规范
 
-本节概述了 Buddy Compiler 项目的 C++ 代码风格指南，遵循 LLVM C++ 代码风格约定。遵守此风格对于保持代码库的一致性、可读性和可维护性非常重要。
+Buddy Compiler 的 C++ 代码遵循 LLVM 编码规范。
 
 **格式化工具**
 
-我们使用 `clang-format` 根据 LLVM 风格指南自动格式化所有 C++ 代码。它确保所有代码格式一致，减少手动格式化的需要，并最大限度地减少与格式相关的审查意见。
+使用 `clang-format` 按 LLVM 风格自动排版，减少手工调整。
 
-格式化单个文件，运行以下命令：
+格式化单个文件：
 
 ```
 $ clang-format -i <filename>
@@ -14,7 +14,7 @@ $ clang-format -i <filename>
 
 **代码格式化规则**
 
-以下代码规范是我们特别强调的要点。
+提交前请检查以下几项。
 
 - 缩进
 
@@ -82,9 +82,7 @@ const int MAX_VALUE = 100;
 
 ## Python 代码格式规范
 
-Buddy Compiler 遵循 PEP 8 风格指南，同时沿用 LLVM 的格式化方法。
-有关代码风格和格式化的详细信息，请参阅 [PEP8](https://peps.python.org/pep-0008/) 和 [LLVM 文档](https://llvm.org/docs/CodingStandards.html#python-version-and-source-code-formatting)。
-以下是一些要点：
+Python 代码遵循 [PEP 8](https://peps.python.org/pep-0008/)，格式化方法参见 [LLVM 编码规范](https://llvm.org/docs/CodingStandards.html#python-version-and-source-code-formatting)。
 
 - 格式化：使用 `black` 和 `darker` 来格式化代码。
 

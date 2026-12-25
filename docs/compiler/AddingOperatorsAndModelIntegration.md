@@ -1,9 +1,9 @@
-## 指南：在 Buddy-MLIR 中添加算子与集成模型
+## 从 PyTorch 算子到 MLIR
 
-本指南面向希望在 Buddy-MLIR 中添加前端算子映射（PyTorch → Buddy Graph → MLIR）以及导入/集成模型的开发者。内容基于仓库目录 `examples` 和 `frontend/Python`。阅读后，您将能够：
+要让 Buddy Compiler 识别新的 PyTorch 算子，需要先定义它在 Buddy Graph 中的表示，再指定如何转换为 MLIR。示例位于 `examples` 和 `frontend/Python`，涵盖两项任务：
 
-- 添加 Buddy Graph 层级的算子并将其降级到 MLIR（TOSA/Linalg/Math 等）。
-- 通过 TorchDynamo 或 Export API 将 PyTorch 函数/模型导入到 Buddy Graph 和 MLIR 模块中，并获取/打包参数。
+- 添加 Buddy Graph 算子，将它转换为 TOSA、Linalg 或 Math 等 MLIR 方言中的操作。
+- 用 TorchDynamo 或 Export API 导入 PyTorch 函数与模型，生成 Buddy Graph 和 MLIR 模块，提取并打包参数。
 
 ### 相关目录概览
 
@@ -14,7 +14,7 @@
   - `graph.py`：图结构、符号表和 MLIR 模块生成驱动。
   - `transform/`：图级别变换（如 `maxpool2d_simplify`）。
 - `frontend/Python/ops/`
-  - `tosa.py` / `linalg.py` / `math.py` / `func.py`：从 Buddy Graph 算子到 MLIR 方言算子的降级，通过 `ops_registry` 注册。
+  - `tosa.py` / `linalg.py` / `math.py` / `func.py`：从 Buddy Graph 算子到 MLIR 方言算子的转换，通过 `ops_registry` 注册。
   - `utils.py`：类型/属性辅助函数。
 - `examples/BuddyPython/`
   - `module_gen.py`：最小导入演示（函数 → MLIR）。
@@ -47,9 +47,9 @@ from mlir.ir import Context, Module
 
 添加新算子通常涉及三个层次：
 
-1) 在 Buddy Graph 层定义算子（如果没有合适的现有类）。
-2) 实现到 MLIR（TOSA/Linalg/Math 等）的降级函数并注册到 `ops_registry`。
-3) 在前端导入映射（`DynamoCompiler._ops_map`）中将 Torch Aten/Prims 符号映射到 Buddy Graph 算子类。
+1. 在 Buddy Graph 中复用或定义算子类。
+2. 实现到 MLIR 目标方言的转换函数，并注册到 `ops_registry`。
+3. 在 `DynamoCompiler._ops_map` 中，将 Torch 的 Aten 或 Prims 符号映射到对应的算子类。
 
 ### 步骤 1：在 Buddy Graph 中定义算子
 
@@ -66,7 +66,7 @@ class MyNewOp(Op):
 
 对于卷积/池化，还可以携带布局字段（参见 `Conv2dOp`、`MaxPool2dOp`）。
 
-### 步骤 2：实现降级并注册到 `ops_registry`
+### 步骤 2：实现转换函数并注册到 `ops_registry`
 
 在目标方言文件（如 `frontend/Python/ops/tosa.py`）中，实现从 Buddy 算子到 MLIR 算子的转换：
 
@@ -93,7 +93,7 @@ ops_registry = {
 - 处理广播、数据类型对齐以及必要的 `tosa.CastOp`。
 - 对于 reshape/transpose，当形状已匹配时跳过无操作变换（参见 `reshape_op` 优化）。
 
-### 步骤 3：映射 Torch 算子到 Buddy 算子
+### 步骤 3：设置 Torch 到 Buddy Graph 的算子映射
 
 文件：`frontend/Python/frontend.py`，在 `DynamoCompiler.__init__` 的 `_ops_map` 中：
 
@@ -109,7 +109,7 @@ self._ops_map = {
 
 注意：键是 Torch 发出的 FX/Aten 符号（可通过运行导入流程并打印 `gm.graph.print_tabular()` 来查看）；值是 Buddy Graph 算子类。
 
-完成这三个步骤后，使用示例脚本验证算子路径（参见下一节）。
+完成映射后，用下一节的示例检查生成的 MLIR。
 
 ---
 
@@ -176,7 +176,7 @@ print(params)
 ```
 
 注意：
-- `imported_params` 返回模型的缓冲区/权重；`do_params_pack=True` 会在降级时打包它们。
+- `imported_params` 返回模型的缓冲区/权重；`do_params_pack=True` 会在转换时打包它们。
 - 若要保留原始模块的输入参数顺序，使用 `importer_by_export`（参见 `frontend.py` 中的注释/实现）。
 - 对于复杂模型，请查看 `examples/BuddyLlama/`、`examples/BuddyResNet18/` 等。
 
@@ -200,14 +200,14 @@ out_tensors = runner(input_tensor_0, input_tensor_1, ...)
 - 类型/广播问题：
   - 复用 `tosa.py` 中的二元算子包装器（对齐、广播、reshape）。
 - 性能/正确性：
-  - 在降级时尽量跳过冗余变换（如 `reshape_op` 在形状相同时直接返回）。
+  - 在转换时尽量跳过冗余变换（如 `reshape_op` 在形状相同时直接返回）。
 
 ---
 
 ## 6. 提交前检查清单
 
 - 新的 Buddy Graph 算子类，`OpType` 是否设置正确？
-- 对应的降级函数是否：
+- 对应的转换函数是否：
   - 正确从 `symbol_table` 获取输入并处理数据类型/形状？
   - 使用了合适的 MLIR 方言和算子？
   - 注册到了目标方言的 `ops_registry`？

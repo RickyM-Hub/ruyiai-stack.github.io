@@ -1,18 +1,18 @@
 # 总览
 
-## 1. 独立使用（Stand-Alone）
-中间层可作为独立组件，将 Triton dialect 转换为中间层 dialect。主要用于测试与验证；也可在将 IR 交给其他 MLIR 编译器之前先经过该转换。
+## 1. 独立转换
+可以单独运行转换工具，将 TTIR 方言转换为中间层方言，用于测试、验证或交给其他 MLIR 编译器继续处理。
 
 独立使用示例：
 ```
 triton-shared-opt --triton-to-linalg %file
 ```
 
-## 2. 后端组件（Backend Component）
-Triton 中间层的设计目标之一是作为 Triton 后端中的组件使用。可将该层生成的 CMake 目标及其头文件集成到对应后端中。示例后端将在后续发布。
+## 2. 集成到 Triton-RISCV 后端
+将中间层生成的 CMake 目标和头文件引入 Triton-RISCV 后端，即可复用转换逻辑。原文将示例后端列为后续发布内容。
 
-## 3. 参考 CPU 后端（Reference CPU backend）
-我们还提供一个实验性的参考 CPU 后端，复用现有 `mlir` pass。构建完成后，可通过设置 `triton` 的活跃驱动来使用该 CPU 后端：
+## 3. 使用参考 CPU 后端
+实验性 CPU 后端复用现有的 MLIR Pass。构建完成后，按以下方式将其设为 Triton-RISCV 的当前驱动：
 
 ```python
 

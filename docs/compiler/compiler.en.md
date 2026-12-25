@@ -30,7 +30,7 @@ The buddy-benchmark is a benchmark framework to evaluate domain-specific compile
 
 The graph below shows the modules of the buddy compiler.
 
-![overview](./assets/compiler-overview.png)
+![overview](./images/compiler-overview.png)
 
 ## Publications and Presentations
 

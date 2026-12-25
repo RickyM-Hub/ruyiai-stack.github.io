@@ -5,27 +5,26 @@ Request 的工作模式进行开源贡献。
 
 --- -->
 
-## 一、首次开发前准备
+## 首次配置
 
-在首次参与项目开发时，应按照以下步骤进行准备：
+先在 GitHub 上创建个人仓库，再配置本地仓库和上游地址。
 
 ### 1. Fork 项目
 
-在 GitHub 上，将 **Upstream 仓库** Fork 到个人 GitHub 账户（Origin
-仓库）。
+在 GitHub 上将上游仓库（`upstream`）Fork 到个人账户。
 
-### 2. Clone 到本地
+### 2. 克隆个人仓库
 
-将个人 GitHub 账户中的仓库（Origin）克隆到本地：
+将个人仓库克隆到本地。Git 默认将该远程仓库命名为 `origin`：
 
 ``` bash
 git clone https://github.com/yourname/project.git
 cd project
 ```
 
-### 3. 添加 Upstream 远程仓库
+### 3. 添加上游仓库
 
-为了后续同步上游代码，需要添加 Upstream 远程地址：
+添加 `upstream`，方便后续同步上游代码：
 
 ``` bash
 git remote add upstream https://github.com/upstream/project.git
@@ -37,17 +36,17 @@ git remote add upstream https://github.com/upstream/project.git
 git remote -v
 ```
 
-至此，本地开发环境准备完成。
+确认 `origin` 指向个人仓库，`upstream` 指向上游仓库。
 
 ---
 
-## 二、日常开发流程
+## 日常开发
 
-以下流程适用于每一次功能开发或问题修复。
+每次开发新功能或修复问题时，使用独立分支。
 
-### 1. 同步最新上游代码
+### 1. 同步上游代码
 
-在开发前，确保本次开发基于最新的 Upstream 代码：
+先更新本地的主分支：
 
 ``` bash
 git checkout main
@@ -59,21 +58,20 @@ git rebase upstream/main
 
 ### 2. 创建新分支
 
-避免在 `main` 分支上直接开发，应在 `main` 分支上创建独立分支：
+从最新的 `main` 创建开发分支：
 
 ``` bash
 git checkout -b xxx
 ```
 
 
-> 建议采用有语义的分支命名，例如： - `feature/add-vector-pass` -
-> `fix/memory-leak` - `refactor/code-structure`
+> 分支名应说明改动目的，例如 `feature/add-vector-pass`、`fix/memory-leak` 或 `refactor/code-structure`。
 
 ---
 
 ### 3. 本地开发
 
-在当前分支上进行代码编写与修改，保持提交粒度合理，每个 commit 尽量只做一件事。
+在开发分支修改代码。每次提交只解决一个问题，方便评审和回溯。
 
 ---
 
@@ -97,22 +95,23 @@ git add .
 git commit -m "commit message"
 ```
 
-> 提交说明建议使用规范格式，例如： -
-> `[IR] Add support for vector region.` -
-> `[Fix] Resolve segmentation fault in pass pipeline.` -
-> `[NFC] Update README.`
+> 提交说明示例：
+>
+> - `[IR] Add support for vector region.`
+> - `[Fix] Resolve segmentation fault in pass pipeline.`
+> - `[NFC] Update README.`
 
 ---
 
-### 6. 再次同步上游代码（避免冲突）
+### 6. 同步上游最新改动
 
-此时应处于开发分支上。
+确认当前位于开发分支，再执行以下命令：
 ``` bash
 git fetch upstream
 git rebase upstream/main
 ```
 
-若出现冲突，解决冲突后：
+若出现冲突，手动解决后继续：
 
 ``` bash
 git add .
@@ -134,15 +133,13 @@ git push origin feature/add-vector-pass:feature/add-vector-pass
 
 ### 8. 提交 Pull Request（PR）
 
-1.  登录 GitHub
-2.  进入个人仓库页面
-3.  点击 "Compare & Pull Request"
-4.  提交 PR 至 Upstream 仓库
-5.  等待 Review
+1. 登录 GitHub，打开个人仓库。
+2. 选择“Compare & pull request”。
+3. 向上游仓库提交 PR，等待评审。
 
 ---
 
-### 9. 根据 Review 修改代码
+### 9. 根据评审意见修改代码
 
 ``` bash
 git add .
@@ -150,7 +147,7 @@ git commit -m "fix according to review comments"
 git push origin xxx:xxx
 ```
 
-如果 Review 意见需要将代码 Rebase 到最新则需要
+如需将当前分支变基到上游最新提交，请执行：
 
 ``` bash
 # 若仅同步到最新 upstream（没有新增代码修改）
@@ -165,4 +162,4 @@ git rebase --continue
 git push --force-with-lease origin xxx
 ```
 
-PR 会自动更新，无需重新创建。
+推送后，原 PR 会自动更新，无需重新提交。

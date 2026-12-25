@@ -1,23 +1,20 @@
 # 实现方案细节
 
-虽然一个合法的 triton 程序可以在任意内存位置执行 load/store，但当前原型仅支持 lowering 具有结构化内存访问模式的程序。
+**当前支持哪些内存访问模式？**
 
-## 分析阶段
+Triton-RISCV 程序可以读写任意内存地址。当前原型只能将具有结构化内存访问模式的程序转换为更低层的中间表示。
 
-在转换流程中，有三项关键分析：
+## 分析内存访问
 
-1. Pointer analysis（指针分析）：
-    + 该分析负责在 `triton` 程序的 load/store 过程中提取结构化内存访问模式。它会遍历 IR 并访问相关指令，在 `memref` dialect 中构建步幅访问（strided access）表示。当前该分析仍处于早期阶段，尚未覆盖全部场景。
+转换前，编译器需要完成三项分析：
 
-2. Use analysis（使用分析）：
-    + 在完成指针分析后，参与地址计算的部分指令在 triton 程序中不再必要，因为其语义已经被表示步幅内存访问的 `memref` 操作捕获。为了安全删除这些指令，我们执行 `Use analysis`，标记哪些指令仅用于地址计算（称为 `MetaUse`），哪些同时用于地址计算和数据处理（称为 `MixedUse`）。对于 `MixedUse` 指令，会先克隆并调整其使用者，目的是将 `MetaUse` 操作拆分出来，再安全删除。
+1. **指针分析：** 遍历中间表示（IR），从读写指令中提取结构化访问模式，用 `memref` 方言表示带步长的访问。当前实现尚未覆盖所有场景。
+2. **用途分析：** 将指令分为仅计算地址的 `MetaUse` 和兼做数据处理的 `MixedUse`。对于后者，先复制相关指令并调整引用，再删除已由 `memref` 表达的冗余地址计算。
+3. **掩码分析：** 处理带掩码的读写操作。
 
-3. Mask analysis（掩码分析）：
-    + 该分析负责处理带 mask 的 load/store。
+## 将 TTIR 运算转换为 Linalg
 
-## 转换策略
-
-我们引入 `TritonToLinalg` pass，将 `triton` dialect 转换到基于 *tensor* 的 `linalg` dialect。这样生成的 IR 可直接兼容 `linalg` 的 tiling 与 fusion 等转换 pass。正如 Pointer analysis 所述，load/store 边界仍需处理 memref 指令，并通过 `bufferization.to_tensor` 转回 tensor。下面给出一个简化示例：
+`TritonToLinalg` Pass 将 TTIR 运算转换为基于张量的 Linalg 运算，以便复用分块、融合等变换。读写内存时仍使用 `memref`，读取后由 `bufferization.to_tensor` 转回张量。以下是简化示例：
 
 ```mlir
 tt.func @kernel(%afloat : !tt.ptr<bf16>, %res : !tt.ptr<bf16>) {
@@ -63,11 +60,10 @@ func.func @kernel(%arg0: memref<*xbf16>, %arg1: memref<*xbf16>, %arg2: i32, %arg
 }
 ```
 
-需要注意的实现细节：
+读写指令的转换规则如下：
 
-+ `tt.load` (together with all of its related address calculation instructions such as `tt.addptr` and `tt.splat`) are lowered to a combination of `memref.reinterpret_cast`, `memref.alloc`, and `memref.copy`. After the initialization of the local buffer, we convert the memref back to a tensor using `bufferization.to_tensor`; this op is automatically removed during bufferization.
-
-+ `tt.store` lowers to a combination of `memref.reinterpret_cast` and either `affine.store` or `memref.tensor_store`:
+- `tt.load` 及相关地址计算指令（如 `tt.addptr` 和 `tt.splat`）转换为 `memref.reinterpret_cast`、`memref.alloc` 和 `memref.copy`。局部缓冲区初始化后，`bufferization.to_tensor` 将其转换为张量。缓冲化阶段会自动移除该转换。
+- 在下面的 `tt.store` 转换示例中，`memref.reinterpret_cast` 创建目标缓冲区的视图，`tensor.extract_slice` 取出待写入的张量切片，`memref.subview` 选定对应的目标区域。最后，`bufferization.materialize_in_destination` 将切片写入该区域：
 
 ```
 %reinterpret_cast = memref.reinterpret_cast %arg2 to offset: [...] memref<*xf32> to memref<1024xf32>
@@ -76,21 +72,21 @@ func.func @kernel(%arg0: memref<*xbf16>, %arg1: memref<*xbf16>, %arg2: i32, %arg
 bufferization.materialize_in_destination %extracted_slice in writable %subview
 ```
 
-+ element-wise `arith` and `math` operators are converted to their corresponding `linalg.generic` version.
-+ `tt.dot` becomes `linalg.matmul`.
-+ `tt.reduce` becomes `linalg.reduce`; known limitation: only support `addf` and `maxf` reduction in the reduction body for now.
+- `arith` 和 `math` 中的逐元素运算转换为 `linalg.generic`。
+- `tt.dot` 转换为 `linalg.matmul`。
+- `tt.reduce` 转换为 `linalg.reduce`。目前归约体只支持 `addf` 和 `maxf`。
 
 ## 测试
 
-原型已在以下 triton kernel 示例上进行测试：
+原型已用以下 Triton-RISCV 算子进行测试：
 
-1. [vector addition](./python/examples/test_vec_add.py)
-2. [fused softmax](./python/examples/test_softmax.py)
-3. [matrix multiplication](./python/examples/test_matmul.py)
-4. layer normalization
-5. fused attention
+1. [向量加法](https://github.com/RuyiAI-Stack/triton-riscv/blob/main/python/examples/test_vec_add.py)
+2. [融合 Softmax](https://github.com/RuyiAI-Stack/triton-riscv/blob/main/python/examples/test_softmax.py)
+3. [矩阵乘法](https://github.com/RuyiAI-Stack/triton-riscv/blob/main/python/examples/test_matmul.py)
+4. 层归一化
+5. 融合注意力
 
-Python 测试基于 Pytest，运行前需设置以下环境变量：
+用 pytest 运行 Python 测试前，请设置以下环境变量：
 ```
 export BUDDY_MLIR_BINARY_DIR=<path-to-buddy-mlir-build/bin>
 export LLVM_BINARY_DIR=<path-to-llvm-binaries>
@@ -98,4 +94,4 @@ export TRITON_SHARED_OPT_PATH=$TRITON_PLUGIN_DIRS/triton/build/<your-cmake-direc
 
 pytest <path-to-triton-shared>/python/examples
 ```
-除教程中的 kernel 外，还包含大量覆盖不同场景的 lit 测试。
+除上述算子示例外，项目还提供覆盖其他场景的 lit 测试。

@@ -1,6 +1,6 @@
 # 其他构建方式
 
-本文介绍在主要 README 所述标准流程之外，`buddy-mlir` 的额外构建配置与替代构建方法。
+除 README 中的标准流程外，还可以按需启用图像处理库、合并构建 LLVM 与 `buddy-mlir`，或使用 Nix 构建。
 
 ## 目录
 
@@ -11,7 +11,7 @@
 
 ## 启用图像处理库构建
 
-若需在构建中启用图像处理相关库，请在 cmake 配置时加入以下选项：
+如需图像处理库，请在配置 CMake 时加入以下选项：
 
 ```bash
 $ cd buddy-mlir/build
@@ -33,7 +33,7 @@ $ ninja check-buddy
 
 ## 一步构建策略
 
-若希望更方便地在自己的项目中使用 `buddy-mlir` 工具，可采用一步构建策略：将 LLVM、MLIR 与 `buddy-mlir` 作为 LLVM 外部项目一并构建。
+将 `buddy-mlir` 注册为 LLVM 外部项目，即可在一次构建中同时生成 LLVM、MLIR 和 Buddy Compiler 工具。
 
 ```bash
 $ cd buddy-mlir
@@ -80,7 +80,7 @@ $ ./result/bin/buddy-opt --version
 
 ### buddy-opt
 
-`buddy-opt` 是 `buddy-mlir` 的优化驱动，与 LLVM 中的 `mlir-opt` 类似，用于运行项目中定义的所有方言与优化 Pass。
+`buddy-opt` 是 `buddy-mlir` 的优化驱动程序，类似于 `mlir-opt`，支持项目自定义的方言和 Pass。
 
 **用法：**
 
@@ -89,9 +89,9 @@ $ buddy-opt [options] <input-file>
 ```
 
 **常用选项：**
-- `--help`：显示可用 Pass 与选项
-- `--pass-pipeline`：指定自定义 Pass 管道
-- `--mlir-print-ir-after-all`：在每个 Pass 后打印 IR
+- `--help`：列出可用的 Pass 和选项。
+- `--pass-pipeline`：指定 Pass 序列。
+- `--mlir-print-ir-after-all`：在每个 Pass 结束后打印 IR。
 
 **示例：**
 

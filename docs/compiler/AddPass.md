@@ -1,6 +1,6 @@
-## 在中端添加 Pass（Add Pass）
+## 为批量矩阵乘法添加优化 Pass
 
-本文以 `BatchMatMul` 为例，介绍在 buddy 项目中为特定算子添加优化 Pass 的整体流程。
+Pass 是编译器执行的一次分析或变换。以 `BatchMatMul` 为例，先写出优化前后的 MLIR，验证结果一致，再把优化过程实现为可复用的 Pass。
 
 ### 编写并测试 `kernel` 函数文件
 
@@ -21,7 +21,7 @@
    }
    ```
 
-   其中 `@printMemrefF32` 用于打印一维向量。
+   `@printMemrefF32` 用于打印计算结果。
 
 2. 实现 `main` 函数，调用 `kernel`，并验证其执行正确，作为源文件输入。
 
@@ -88,83 +88,82 @@
 
 4. 在 makefile 中添加构建源 MLIR 文件（`linalg-batchmatmul-f32.mlir`）的规则。
 
-   ```makefile
+```makefile
+linalg-batchmatmul-f32-lower:
+	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
+		-convert-linalg-to-affine-loops \
+		-affine-parallelize \
+		-lower-affine \
+		-convert-scf-to-openmp \
+		-convert-vector-to-scf \
+		-expand-strided-metadata \
+		-convert-vector-to-llvm \
+		-memref-expand \
+		-arith-expand \
+		-convert-arith-to-llvm \
+		-finalize-memref-to-llvm  \
+		-convert-scf-to-cf \
+		-convert-openmp-to-llvm \
+		-convert-math-to-llvm \
+		-convert-math-to-libm  \
+		-convert-func-to-llvm \
+		-reconcile-unrealized-casts  \
+		-o log.mlir
 
-   linalg-batchmatmul-f32-lower:
-   	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
-   		-convert-linalg-to-affine-loops \
-   		-affine-parallelize \
-   		-lower-affine \
-   		-convert-scf-to-openmp \
-   		-convert-vector-to-scf \
-   		-expand-strided-metadata \
-   		-convert-vector-to-llvm \
-   		-memref-expand \
-   		-arith-expand \
-   		-convert-arith-to-llvm \
-   		-finalize-memref-to-llvm  \
-   		-convert-scf-to-cf \
-   		-convert-openmp-to-llvm \
-   		-convert-math-to-llvm \
-   		-convert-math-to-libm  \
-   		-convert-func-to-llvm \
-   		-reconcile-unrealized-casts  \
-   		-o log.mlir
+linalg-batchmatmul-f32-run:
+	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
+		-convert-linalg-to-affine-loops \
+		-affine-parallelize \
+		-lower-affine \
+		-convert-scf-to-openmp \
+		-convert-vector-to-scf \
+		-expand-strided-metadata \
+		-convert-vector-to-llvm \
+		-memref-expand \
+		-arith-expand \
+		-convert-arith-to-llvm \
+		-finalize-memref-to-llvm  \
+		-convert-scf-to-cf \
+		-convert-openmp-to-llvm \
+		-convert-math-to-llvm \
+		-convert-math-to-libm  \
+		-convert-func-to-llvm \
+		-reconcile-unrealized-casts | \
+	${MLIR_CPU_RUNNER} ${OPT_FLAG} -e main -entry-point-result=void \
+		-shared-libs=${MLIR_RUNNER_UTILS} -shared-libs=${MLIR_C_RUNNER_UTILS} \
+		-shared-libs=${LIB_OMP}
 
-   linalg-batchmatmul-f32-run:
-   	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
-   		-convert-linalg-to-affine-loops \
-   		-affine-parallelize \
-   		-lower-affine \
-   		-convert-scf-to-openmp \
-   		-convert-vector-to-scf \
-   		-expand-strided-metadata \
-   		-convert-vector-to-llvm \
-   		-memref-expand \
-   		-arith-expand \
-   		-convert-arith-to-llvm \
-   		-finalize-memref-to-llvm  \
-   		-convert-scf-to-cf \
-   		-convert-openmp-to-llvm \
-   		-convert-math-to-llvm \
-   		-convert-math-to-libm  \
-   		-convert-func-to-llvm \
-   		-reconcile-unrealized-casts | \
-   	${MLIR_CPU_RUNNER} ${OPT_FLAG} -e main -entry-point-result=void \
-   		-shared-libs=${MLIR_RUNNER_UTILS} -shared-libs=${MLIR_C_RUNNER_UTILS} \
-   		-shared-libs=${LIB_OMP}
+linalg-batchmatmul-f32-aot:
+	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
+		-convert-linalg-to-affine-loops \
+		-affine-parallelize \
+		-lower-affine \
+		-convert-scf-to-openmp \
+		-convert-vector-to-scf \
+		-expand-strided-metadata \
+		-convert-vector-to-llvm \
+		-memref-expand \
+		-arith-expand \
+		-convert-arith-to-llvm \
+		-finalize-memref-to-llvm  \
+		-convert-scf-to-cf \
+		-convert-openmp-to-llvm \
+		-convert-math-to-llvm \
+		-convert-math-to-libm  \
+		-convert-func-to-llvm \
+		-reconcile-unrealized-casts | \
+	${MLIR_TRANSLATE} -mlir-to-llvmir -o log.ll
+	${CLANG} log.ll -O3 \
+		-L${MLIR_LIB} -lmlir_runner_utils -lmlir_c_runner_utils \
+		-o a.out
+	@LD_LIBRARY_PATH=${MLIR_LIB} ./a.out
+```
 
-   linalg-batchmatmul-f32-aot:
-   	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
-   		-convert-linalg-to-affine-loops \
-   		-affine-parallelize \
-   		-lower-affine \
-   		-convert-scf-to-openmp \
-   		-convert-vector-to-scf \
-   		-expand-strided-metadata \
-   		-convert-vector-to-llvm \
-   		-memref-expand \
-   		-arith-expand \
-   		-convert-arith-to-llvm \
-   		-finalize-memref-to-llvm  \
-   		-convert-scf-to-cf \
-   		-convert-openmp-to-llvm \
-   		-convert-math-to-llvm \
-   		-convert-math-to-libm  \
-   		-convert-func-to-llvm \
-   		-reconcile-unrealized-casts | \
-   	${MLIR_TRANSLATE} -mlir-to-llvmir -o log.ll
-   	${CLANG} log.ll -O3 \
-   		-L${MLIR_LIB} -lmlir_runner_utils -lmlir_c_runner_utils \
-   		-o a.out
-   	@LD_LIBRARY_PATH=${MLIR_LIB} ./a.out
-   ```
+   - `linalg-batchmatmul-f32-lower`：编译 MLIR，将转换结果写入 `log.mlir`。
+   - `linalg-batchmatmul-f32-run`：即时编译（JIT）并运行示例。
+   - `linalg-batchmatmul-f32-aot`：提前编译（AOT），生成可执行文件。
 
-   - `linalg-batchmatmul-f32-lower`: Build linalg-batchmatmul-f32.mlir to get the compiled mlir file, stored in log.mlir.
-   - `linalg-batchmatmul-f32-run`: Build and execute linalg-batchmatmul-f32.mlir via JIT.
-   - `linalg-batchmatmul-f32-aot`: Build linalg-batchmatmul-f32.mlir to get the corresponding AOT file.
-
-完整源码请参考 [batchmatmul-f32.mlir](../examples/BuddyMatmul/linalg-batchmatmul-f32.mlir) 和 [makefile](../examples/BuddyMatmul/makefile)。
+完整源码请参考 [batchmatmul-f32.mlir](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/linalg-batchmatmul-f32.mlir) 和 [makefile](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/makefile)。
 
 ### 编写手工优化后的 MLIR 文件
 
@@ -227,11 +226,11 @@
 
    *通常通过对比优化前后两个文件输出的数据来验证。*
 
-完整源码请参考 [batchmatmul-vectorization.mlir](../examples/BuddyMatmul/batchmatmul-vectorization.mlir) 和 [makefile](../examples/BuddyMatmul/makefile)。
+完整源码请参考 [batchmatmul-vectorization.mlir](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/batchmatmul-vectorization.mlir) 和 [makefile](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/makefile)。
 
 ### 实现 Pass
 
-1. 根据「[编写手工优化后的 MLIR 文件](#编写手工优化后的-mlir-文件)」中实现的优化版 MLIR，使用 MLIR 提供的 C++ 接口完成从源 Op 到目标 Op 的 lowering Pass。
+1. 参照[手工优化后的 MLIR](#编写手工优化后的-mlir-文件)，使用 MLIR 的 C++ 接口编写 Pass，把原始运算改写为目标运算。
 
    ```Cpp
    // BatchMatMulOptimize.cpp
@@ -351,11 +350,11 @@
    }
    ```
 
-完整源码请参考 [BatchMatMulOptimize.cpp](../midend/lib/Conversion/MatMulOptimization/BatchMatMulOptimize.cpp)、[CMakeLists.txt](../midend/lib/Conversion/MatMulOptimization/CMakeLists.txt) 与 [buddy-opt.cpp](../tools/buddy-opt/buddy-opt.cpp)。
+完整源码请参考 [BatchMatMulOptimize.cpp](https://github.com/buddy-compiler/buddy-mlir/blob/main/midend/lib/Conversion/MatMulOptimization/BatchMatMulOptimize.cpp)、[CMakeLists.txt](https://github.com/buddy-compiler/buddy-mlir/blob/main/midend/lib/Conversion/MatMulOptimization/CMakeLists.txt) 与 [buddy-opt.cpp](https://github.com/buddy-compiler/buddy-mlir/blob/main/tools/buddy-opt/buddy-opt.cpp)。
 
 ### 测试 Pass
 
-在 makefile 中，将 `BatchMatMulOptimize.cpp` 对应的 pass（`-batchmatmul-optimize`）加入源 MLIR 文件（`linalg-batchmatmul-f32.mlir`）的构建规则，执行后验证 Pass 的正确性。
+在 `makefile` 中找到 `linalg-batchmatmul-f32.mlir` 的构建规则，加入 `BatchMatMulOptimize.cpp` 对应的 `-batchmatmul-optimize`，运行测试并核对结果。
 
 ```makefile
 linalg-batchmatmul-f32-run:
@@ -383,9 +382,9 @@ linalg-batchmatmul-f32-run:
 		-shared-libs=${LIB_OMP}
 ```
 
-### 实现 Benchmark 性能测试
+### 用基准测试评估优化效果
 
-#### 在现有 Op Benchmark 中增加新的 Pass 测试
+#### 在已有算子测试中加入新 Pass
 
 1. 在 `CMakeLists.txt` 中添加自定义编译命令（`add_custom_command`）生成目标文件，编译 MLIR 源码，并将生成结果封装为静态库（`add_library`）后链接到可执行目标。
 
@@ -502,7 +501,7 @@ linalg-batchmatmul-f32-run:
    }
    ```
 
-#### 新增 Op Benchmark 测试
+#### 新增算子基准测试
 
 1. 先补全 `kernel` 函数，此时可不再需要 `main` 函数。
 
@@ -614,6 +613,6 @@ linalg-batchmatmul-f32-run:
    | Name  | Build Target | 说明 |
    | -------------- | ------------- | ------------- |
    ...
-   | Linalg Batch Matmul Benchmark | `ninja dl-op-linalg-batch-matmul-benchmark`  | 该 benchmark 对 `batch matmul` 的多种优化策略进行对比。可在 [此文件](./Ops/BatchMatMulOp/Main.cpp) 调整测试规模。 |
+   | Linalg Batch Matmul Benchmark | `ninja dl-op-linalg-batch-matmul-benchmark`  | 该 benchmark 对 `batch matmul` 的多种优化策略进行对比。可在 [此文件](https://github.com/buddy-compiler/buddy-mlir/blob/main/benchmarks/DeepLearning/Ops/BatchMatMulOp/Main.cpp) 调整测试规模。 |
    ...
    ```

@@ -1,14 +1,12 @@
 # 卷积向量化
 
-## 卷积优化算法
+## 二维卷积的向量化
 
-### 系数广播（Coefficient Broadcasting）算法
+### 系数广播算法
 
-系数广播（CB）算法是一种高性能二维卷积实现。
-该算法最初通过 intrinsic 编程模型实现，并在 Intel 高级向量扩展平台上进行了评估。[[参考]](https://ieeexplore.ieee.org/abstract/document/8324097)
+系数广播（Coefficient Broadcasting，CB）将卷积核的同一系数广播到多个向量元素，以便并行计算多个输出。[原始研究](https://ieeexplore.ieee.org/abstract/document/8324097)使用内建函数实现了该算法，并在支持 Intel 高级向量扩展的处理器上评估了性能。
 
-由于 intrinsic 编程模型与 ISA 扩展紧耦合，向量化实现难以在不同目标间复用。
-因此我们尝试用 MLIR 实现 CB 算法，借助 MLIR 与 LLVM IR 的可复用、可扩展特性提高可移植性。
+特定指令集的内建函数难以直接移植到其他处理器。用 MLIR 表示广播和向量运算后，可以复用 MLIR 和 LLVM 的转换规则，为不同目标生成代码。
 
 该算法涉及的主要 MLIR 方言与操作包括：
 
@@ -18,7 +16,7 @@
 - `vector.broadcast`：将标量或向量广播为 n 维结果向量。
 - `vector.fma`：执行向量融合乘加（FMA）运算。
 
-![Graph of the Coefficients Broadcasting Algorithm](/docs/compiler/ConvolutionVectorization-CoefficientsBroadcasting.png)
+![二维卷积中系数广播算法的计算过程](./images/convolution-vectorization.png)
 
 上图展示了算法流程：
 

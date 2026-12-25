@@ -1,11 +1,10 @@
 # MLIR 与 RVV 测试实验环境搭建指南
 
-本指南提供使用 buddy-mlir 项目测试 RISC-V 向量扩展的环境搭建说明。
-仿真目标平台为 QEMU。
+本指南使用 QEMU 模拟 RISC-V 平台，演示如何构建 `buddy-mlir` 并测试 RISC-V 向量扩展（RVV）。
 
 ## 前置要求
 
-在继续之前，请确保已安装以下依赖：
+安装以下工具所需的依赖：
 
 * [LLVM 依赖](https://llvm.org/docs/GettingStarted.html#requirements)
 * [GNU 工具链依赖](https://github.com/riscv-collab/riscv-gnu-toolchain#prerequisites)
@@ -13,7 +12,7 @@
 
 ## 构建步骤
 
-> **_注意：_** 构建过程包含多个较重的阶段，克隆和构建所有组件可能需要较长时间。
+> 先构建本机工具链，再交叉编译目标组件。以 `cd buddy-mlir` 开头的命令从仓库的上一级目录执行。构建选项以当前版本随附的 LLVM 子模块为准。
 
 0. 准备 `buddy-mlir` 及其子模块
 
@@ -151,4 +150,4 @@ Unranked Memref base@ = 0x55555729aaa0 rank = 1 offset = 0 sizes = [20] strides 
 [0,  12,  26,  42,  60,  80,  102,  126,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0,  0]
 ```
 
-恭喜！您的 RVV 环境现已完全搭建完成，尽情探索和测试吧！
+完成后，检查测试输出，确认生成的 RVV 程序能够在 QEMU 中运行。

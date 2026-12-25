@@ -1,6 +1,6 @@
 # Implementation details
 
-Even though a valid triton program can perform load and store in arbitrary memory locations, the prototype only supports lowering programs that have structured memory access patterns.
+Even though a valid Triton-RISCV program can perform load and store in arbitrary memory locations, the prototype only supports lowering programs that have structured memory access patterns.
 
 ## Analyses
 
@@ -10,7 +10,7 @@ As part of the conversion process, there are three important analyses:
     + This analysis is responsible for extracting structured memory access patterns from a `triton` program during load and store; it walks the IR and visits relevant instructions to build strided memory accesses in the `memref` dialect. The analysis is still in its early stage and does not support all scenarios.
 
 2. Use analysis:
-    + After "Pointer analysis", instructions that are part of memory address calculation will no longer be necessary in a triton program because their semantics have now been captured by `memref` operations representing strided memory accesses. To aid with removing these instructions safely, we perform `Use analysis` to mark which instructions are used *only* in address calculation (called `MetaUse`) or used in *both* address calculation and data manipulation (called `MixedUse`) operations. Those that are `MixedUse` are cloned and have their users adjusted accordingly with the goal of separating out the `MetaUse` ops so that they can be safely deleted.
+    + After "Pointer analysis", instructions that are part of memory address calculation will no longer be necessary in a Triton-RISCV program because their semantics have now been captured by `memref` operations representing strided memory accesses. To aid with removing these instructions safely, we perform `Use analysis` to mark which instructions are used *only* in address calculation (called `MetaUse`) or used in *both* address calculation and data manipulation (called `MixedUse`) operations. Those that are `MixedUse` are cloned and have their users adjusted accordingly with the goal of separating out the `MetaUse` ops so that they can be safely deleted.
 
 3. Mask analysis:
     + This analysis is responsible for handling masked loads and stores.
@@ -82,11 +82,11 @@ bufferization.materialize_in_destination %extracted_slice in writable %subview
 
 ## Testing
 
-The prototype was tested on the following triton kernel examples:
+The prototype was tested on the following Triton-RISCV kernel examples:
 
-1. [vector addition](./python/examples/test_vec_add.py)
-2. [fused softmax](./python/examples/test_softmax.py)
-3. [matrix multiplication](./python/examples/test_matmul.py)
+1. [vector addition](https://github.com/RuyiAI-Stack/triton-riscv/blob/main/python/examples/test_vec_add.py)
+2. [fused softmax](https://github.com/RuyiAI-Stack/triton-riscv/blob/main/python/examples/test_softmax.py)
+3. [matrix multiplication](https://github.com/RuyiAI-Stack/triton-riscv/blob/main/python/examples/test_matmul.py)
 4. layer normalization
 5. fused attention
 

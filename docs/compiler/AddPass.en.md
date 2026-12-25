@@ -88,83 +88,82 @@ This document uses `BatchMatMul` as an example to demonstrate the complete proce
 
 4. Add build rules to makefile for building source mlir files(linalg-batchmatmul-f32.mlir).
 
-   ```makefile
+```makefile
+linalg-batchmatmul-f32-lower:
+	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
+		-convert-linalg-to-affine-loops \
+		-affine-parallelize \
+		-lower-affine \
+		-convert-scf-to-openmp \
+		-convert-vector-to-scf \
+		-expand-strided-metadata \
+		-convert-vector-to-llvm \
+		-memref-expand \
+		-arith-expand \
+		-convert-arith-to-llvm \
+		-finalize-memref-to-llvm  \
+		-convert-scf-to-cf \
+		-convert-openmp-to-llvm \
+		-convert-math-to-llvm \
+		-convert-math-to-libm  \
+		-convert-func-to-llvm \
+		-reconcile-unrealized-casts  \
+		-o log.mlir
 
-   linalg-batchmatmul-f32-lower:
-   	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
-   		-convert-linalg-to-affine-loops \
-   		-affine-parallelize \
-   		-lower-affine \
-   		-convert-scf-to-openmp \
-   		-convert-vector-to-scf \
-   		-expand-strided-metadata \
-   		-convert-vector-to-llvm \
-   		-memref-expand \
-   		-arith-expand \
-   		-convert-arith-to-llvm \
-   		-finalize-memref-to-llvm  \
-   		-convert-scf-to-cf \
-   		-convert-openmp-to-llvm \
-   		-convert-math-to-llvm \
-   		-convert-math-to-libm  \
-   		-convert-func-to-llvm \
-   		-reconcile-unrealized-casts  \
-   		-o log.mlir
+linalg-batchmatmul-f32-run:
+	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
+		-convert-linalg-to-affine-loops \
+		-affine-parallelize \
+		-lower-affine \
+		-convert-scf-to-openmp \
+		-convert-vector-to-scf \
+		-expand-strided-metadata \
+		-convert-vector-to-llvm \
+		-memref-expand \
+		-arith-expand \
+		-convert-arith-to-llvm \
+		-finalize-memref-to-llvm  \
+		-convert-scf-to-cf \
+		-convert-openmp-to-llvm \
+		-convert-math-to-llvm \
+		-convert-math-to-libm  \
+		-convert-func-to-llvm \
+		-reconcile-unrealized-casts | \
+	${MLIR_CPU_RUNNER} ${OPT_FLAG} -e main -entry-point-result=void \
+		-shared-libs=${MLIR_RUNNER_UTILS} -shared-libs=${MLIR_C_RUNNER_UTILS} \
+		-shared-libs=${LIB_OMP}
 
-   linalg-batchmatmul-f32-run:
-   	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
-   		-convert-linalg-to-affine-loops \
-   		-affine-parallelize \
-   		-lower-affine \
-   		-convert-scf-to-openmp \
-   		-convert-vector-to-scf \
-   		-expand-strided-metadata \
-   		-convert-vector-to-llvm \
-   		-memref-expand \
-   		-arith-expand \
-   		-convert-arith-to-llvm \
-   		-finalize-memref-to-llvm  \
-   		-convert-scf-to-cf \
-   		-convert-openmp-to-llvm \
-   		-convert-math-to-llvm \
-   		-convert-math-to-libm  \
-   		-convert-func-to-llvm \
-   		-reconcile-unrealized-casts | \
-   	${MLIR_CPU_RUNNER} ${OPT_FLAG} -e main -entry-point-result=void \
-   		-shared-libs=${MLIR_RUNNER_UTILS} -shared-libs=${MLIR_C_RUNNER_UTILS} \
-   		-shared-libs=${LIB_OMP}
-
-   linalg-batchmatmul-f32-aot:
-   	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
-   		-convert-linalg-to-affine-loops \
-   		-affine-parallelize \
-   		-lower-affine \
-   		-convert-scf-to-openmp \
-   		-convert-vector-to-scf \
-   		-expand-strided-metadata \
-   		-convert-vector-to-llvm \
-   		-memref-expand \
-   		-arith-expand \
-   		-convert-arith-to-llvm \
-   		-finalize-memref-to-llvm  \
-   		-convert-scf-to-cf \
-   		-convert-openmp-to-llvm \
-   		-convert-math-to-llvm \
-   		-convert-math-to-libm  \
-   		-convert-func-to-llvm \
-   		-reconcile-unrealized-casts | \
-   	${MLIR_TRANSLATE} -mlir-to-llvmir -o log.ll
-   	${CLANG} log.ll -O3 \
-   		-L${MLIR_LIB} -lmlir_runner_utils -lmlir_c_runner_utils \
-   		-o a.out
-   	@LD_LIBRARY_PATH=${MLIR_LIB} ./a.out
-   ```
+linalg-batchmatmul-f32-aot:
+	@${BUDDY_OPT} ./linalg-batchmatmul-f32.mlir \
+		-convert-linalg-to-affine-loops \
+		-affine-parallelize \
+		-lower-affine \
+		-convert-scf-to-openmp \
+		-convert-vector-to-scf \
+		-expand-strided-metadata \
+		-convert-vector-to-llvm \
+		-memref-expand \
+		-arith-expand \
+		-convert-arith-to-llvm \
+		-finalize-memref-to-llvm  \
+		-convert-scf-to-cf \
+		-convert-openmp-to-llvm \
+		-convert-math-to-llvm \
+		-convert-math-to-libm  \
+		-convert-func-to-llvm \
+		-reconcile-unrealized-casts | \
+	${MLIR_TRANSLATE} -mlir-to-llvmir -o log.ll
+	${CLANG} log.ll -O3 \
+		-L${MLIR_LIB} -lmlir_runner_utils -lmlir_c_runner_utils \
+		-o a.out
+	@LD_LIBRARY_PATH=${MLIR_LIB} ./a.out
+```
 
    - `linalg-batchmatmul-f32-lower`: Build linalg-batchmatmul-f32.mlir to get the compiled mlir file, stored in log.mlir.
    - `linalg-batchmatmul-f32-run`: Build and execute linalg-batchmatmul-f32.mlir via JIT.
    - `linalg-batchmatmul-f32-aot`: Build linalg-batchmatmul-f32.mlir to get the corresponding AOT file.
 
-For the full source code, please check [batchmatmul-f32.mlir](../examples/BuddyMatmul/linalg-batchmatmul-f32.mlir) and [makefile](../examples/BuddyMatmul/makefile).
+For the full source code, please check [batchmatmul-f32.mlir](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/linalg-batchmatmul-f32.mlir) and [makefile](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/makefile).
 
 ### Implementing optimized handwritten mlir files
 
@@ -227,7 +226,7 @@ For the full source code, please check [batchmatmul-f32.mlir](../examples/BuddyM
 
    * *Generally by comparing the data printed from the two files before and after optimization*
 
-For the full source code, please check [batchmatmul-vectorization.mlir](../examples/BuddyMatmul/batchmatmul-vectorization.mlir) and [makefile](../examples/BuddyMatmul/makefile)
+For the full source code, please check [batchmatmul-vectorization.mlir](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/batchmatmul-vectorization.mlir) and [makefile](https://github.com/buddy-compiler/buddy-mlir/blob/main/examples/BuddyMatmul/makefile)
 
 ### Implement Pass
 
@@ -351,7 +350,7 @@ For the full source code, please check [batchmatmul-vectorization.mlir](../examp
    }
    ```
 
-For the full source code, please check [BatchMatMulOptimize.cpp](../midend/lib/Conversion/MatMulOptimization/BatchMatMulOptimize.cpp), [CMakeLists.txt](../midend/lib/Conversion/MatMulOptimization/CMakeLists.txt) and [buddy-opt.cpp](../tools/buddy-opt/buddy-opt.cpp)
+For the full source code, please check [BatchMatMulOptimize.cpp](https://github.com/buddy-compiler/buddy-mlir/blob/main/midend/lib/Conversion/MatMulOptimization/BatchMatMulOptimize.cpp), [CMakeLists.txt](https://github.com/buddy-compiler/buddy-mlir/blob/main/midend/lib/Conversion/MatMulOptimization/CMakeLists.txt) and [buddy-opt.cpp](https://github.com/buddy-compiler/buddy-mlir/blob/main/tools/buddy-opt/buddy-opt.cpp)
 
 ### Test Pass
 
@@ -614,6 +613,6 @@ linalg-batchmatmul-f32-run:
    | Name  | Build Target | Introduction |
    | -------------- | ------------- | ------------- |
    ...
-   | Linalg Batch Matmul Benchmark | `ninja dl-op-linalg-batch-matmul-benchmark`  | This benchmark compares multiple optimization strategies targeting the `batch matmul` operation. You can adjust the size of the benchmark in [this file](./Ops/BatchMatMulOp/Main.cpp). |
+   | Linalg Batch Matmul Benchmark | `ninja dl-op-linalg-batch-matmul-benchmark`  | This benchmark compares multiple optimization strategies targeting the `batch matmul` operation. You can adjust the size of the benchmark in [this file](https://github.com/buddy-compiler/buddy-mlir/blob/main/benchmarks/DeepLearning/Ops/BatchMatMulOp/Main.cpp). |
    ...
    ```
