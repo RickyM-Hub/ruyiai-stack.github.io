@@ -61,22 +61,55 @@ export const matchesQuery =
   ({ names, text }) =>
     words.every((word) => names.includes(word) || text.includes(word));
 
-// Titles are immediately searchable. Fetch Markdown only on the first full-text query.
-const indexed = new WeakSet();
-export async function searchBodies(index, refresh) {
-  if (indexed.has(index)) return;
-  indexed.add(index);
-  const pending = index.filter((row) => articles[row.key]);
+// Index each translation independently and batch new results into a single frame.
+export function createBodySearch(index, refresh) {
+  const queue = index
+    .filter((row) => articles[row.key])
+    .flatMap((row) => [
+      { row, english: false },
+      { row, english: true },
+    ]);
+  let started = false,
+    remaining = queue.length,
+    frame,
+    failed = false;
   async function worker() {
-    while (pending.length) {
-      const row = pending.shift();
-      const results = await Promise.allSettled([false, true].map((en) => loadArticle(articles[row.key], en)));
-      for (const result of results)
-        if (result.status === "fulfilled") row.text += " " + normalizeSearch(result.value.text);
+    while (queue.length) {
+      const { row, english } = queue.shift();
+      try {
+        const { text } = await loadArticle(articles[row.key], english);
+        row.text += " " + normalizeSearch(text);
+      } catch {
+        failed = true;
+      }
+      remaining--;
+      frame ??= requestAnimationFrame(() => {
+        frame = null;
+        refresh();
+      });
     }
   }
-  await Promise.all(Array.from({ length: 4 }, worker));
-  refresh();
+  return () => {
+    if (!started) {
+      started = true;
+      for (let i = 0; i < 8; i++) worker();
+    }
+    if (remaining) return t("正在搜索全文…", "Searching articles…");
+    return failed ? t("部分文章未能加载，请重试。", "Some articles could not be loaded. Try again.") : "";
+  };
+}
+
+// Avoid replacing a focused link when an unrelated article finishes loading.
+export function resultList(container) {
+  let previous;
+  return (html) => {
+    if (html === previous) return;
+    previous = html;
+    const focused = container.contains(document.activeElement) && document.activeElement.href;
+    container.innerHTML = html;
+    if (focused)
+      [...container.querySelectorAll("a")].find((a) => a.href === focused)?.focus({ preventScroll: true });
+  };
 }
 
 async function communityEntries() {
@@ -114,12 +147,16 @@ export function lookup() {
     `<input autofocus type="search" placeholder="PyTorch, ${projects.triton}…" aria-label="${title}"><section aria-live="polite"></section>`,
   );
   const input = $("input", modal);
+  const render = resultList($("section", modal));
+  let loadingCommunity = true;
+  const searchBodies = createBodySearch(index, () => {
+    if (modal.open && input.isConnected && input.value.trim()) input.oninput();
+  });
   input.oninput = () => {
     const words = normalizeSearch(input.value).trim().split(/\s+/).filter(Boolean);
-    if (words.length)
-      searchBodies(index, () => {
-        if (modal.open && input.isConnected) input.oninput();
-      });
+    const status = words.length
+      ? searchBodies() || (loadingCommunity && t("正在搜索社区…", "Searching community…"))
+      : "";
     const matches = words.length
       ? index
           .filter(matchesQuery(words))
@@ -129,18 +166,22 @@ export function lookup() {
               words.filter((w) => a.names.includes(w)).length,
           )
       : ["install", "example", "qwen", "calendar"].map((k) => index.find((item) => item.key === k));
-    $("section", modal).innerHTML =
-      matches
-        .map(({ key, title, kind, opts }) => {
-          const body = `<span>${esc(title)}<small>${esc(kind)}</small></span>`;
-          return docLink(key, body + icon("arrow"), "dialog-link", opts);
-        })
-        .join("") || `<p>${t("没有匹配结果，请换个关键词。", "No results. Try another keyword.")}</p>`;
+    const links = matches
+      .map(({ key, title, kind, opts }) => {
+        const body = `<span>${esc(title)}<small>${esc(kind)}</small></span>`;
+        return docLink(key, body + icon("arrow"), "dialog-link", opts);
+      })
+      .join("");
+    render(
+      links + (status ? `<p>${status}</p>` : "") ||
+        `<p>${t("没有匹配结果，请换个关键词。", "No results. Try another keyword.")}</p>`,
+    );
   };
   input.oninput();
   input.focus();
   communityEntries().then((entries) => {
     if (!input.isConnected || !modal.open) return;
+    loadingCommunity = false;
     index.push(...entries);
     input.oninput();
   });

@@ -15,7 +15,7 @@ import {
 import { $, esc, icon } from "./ui.js";
 import { articleBody } from "./article.js";
 import { ciDemo, storyImage, credit, illustration } from "./media.js";
-import { searchEntry, matchesQuery, searchBodies } from "./search.js";
+import { searchEntry, matchesQuery, createBodySearch, resultList } from "./search.js";
 const categoryNotes = {
   news: [
     "这里记录项目的新进展：功能合入、版本与技术报告发布，以及社区公告。",
@@ -107,6 +107,10 @@ export function setupJournal() {
     spot = $(".spotlight"),
     list = $(".stories");
   const index = postKeys.filter((k) => !filter || posts[k].group === filter).map(searchEntry);
+  const render = resultList(list);
+  const searchBodies = createBodySearch(index, () => {
+    if (input.isConnected && input.value.trim()) show();
+  });
   const headings = {
     news: ["项目与社区动态", "Project and community news"],
     blog: ["技术博客", "Engineering blog"],
@@ -115,10 +119,7 @@ export function setupJournal() {
   };
   function show() {
     const words = normalizeSearch(input.value).split(/\s+/).filter(Boolean);
-    if (words.length)
-      searchBodies(index, () => {
-        if (input.isConnected) show();
-      });
+    const status = words.length ? searchBodies() : "";
     const keys = index.filter(matchesQuery(words)).map((entry) => entry.key);
     if (spot) spot.hidden = !!words.length;
     $(".latest h2").textContent = words.length
@@ -127,14 +128,14 @@ export function setupJournal() {
         ? t(...headings[filter])
         : t("最新发布", "Latest");
     const count = params.has("more") ? keys.length : 6;
-    list.innerHTML =
-      keys.slice(0, count).map(storyRow).join("") ||
-      `<p>${t("没有找到匹配的文章。", "No matching posts.")} <button data-clear-query>${t("清空搜索", "Clear search")}</button></p>`;
+    let html = keys.slice(0, count).map(storyRow).join("");
     if (keys.length > count)
-      list.insertAdjacentHTML(
-        "beforeend",
-        `<button class="load-posts">${t("加载更多", "Load more")} ${icon("down")}</button>`,
-      );
+      html += `<button class="load-posts">${t("加载更多", "Load more")} ${icon("down")}</button>`;
+    if (status) html += `<p role="status">${status}</p>`;
+    render(
+      html ||
+        `<p>${t("没有找到匹配的文章。", "No matching posts.")} <button data-clear-query>${t("清空搜索", "Clear search")}</button></p>`,
+    );
   }
   function update() {
     history.replaceState(null, "", "#" + params);
