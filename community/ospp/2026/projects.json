@@ -1,0 +1,203 @@
+{
+  "record": "KCBwwfFa0iHVIFk7iHvcpkjZn1f",
+  "org": "https://summer.ospp.ac.cn/org/orgdetail/8d995d4c-b188-4690-9a53-c022dc7c19e3",
+  "repository": "https://github.com/buddy-compiler/buddy-mlir",
+  "overview": [
+    "开源之夏（Open Source Promotion Plan，OSPP）面向高校学生。学生可以从开源社区发布的项目中选题，提交申请，入选后在社区导师指导下完成开发。2026 年，RuyiAI 的项目涵盖 RISC-V 上的模型适配、分布式推理、算子优化和性能分析。",
+    "The Open Source Promotion Plan (OSPP) connects university students with open source communities. Students choose a project and submit a proposal. Those selected work with a community mentor. In 2026, RuyiAI projects cover model porting, distributed inference, kernel optimization and performance profiling on RISC-V."
+  ],
+  "participation": [
+    [
+      "choose",
+      ["选择项目", "Choose a project"],
+      [
+        "先看项目要解决的问题和预期成果，结合自己的技术背景和可用硬件，选一个感兴趣的方向。",
+        "Read the problem and expected outcomes for each project. Consider your experience and the hardware you can access."
+      ]
+    ],
+    [
+      "contact",
+      ["联系导师", "Talk to a mentor"],
+      [
+        "在 RuyiAI 的 Zulip 频道提问，或发邮件给张洪滨老师。请写明项目名称或编号，简要介绍相关经历、初步思路和想请教的问题。",
+        "Ask in the RuyiAI Zulip channel or email Hongbin Zhang. Include the project title or ID, your relevant experience, your proposed approach and any questions."
+      ]
+    ],
+    [
+      "apply",
+      ["提交申请", "Apply through OSPP"],
+      [
+        "和导师确认技术方案与交付目标后，在申请期内通过 OSPP 官网提交项目申请书。申请资格和时间以当年官方公告为准。",
+        "Agree on an approach and deliverables with your mentor, then submit your proposal on the OSPP website during the application period. Check the official announcement for eligibility and dates."
+      ]
+    ]
+  ],
+  "rules": [
+    [
+      "plan",
+      ["开放管理", "Open planning"],
+      [
+        "项目采用公开、透明的开源协作模式，严格按照项目计划推进，按时完成各阶段任务及最终交付。",
+        "Work in the open. Follow the project plan and meet the deadlines for each milestone and the final delivery."
+      ]
+    ],
+    [
+      "records",
+      ["过程记录", "Project records"],
+      [
+        "在飞书文档中记录项目计划、每周进展、技术方案、遇到的问题及解决方案。项目成果统一通过 GitHub 仓库交付。",
+        "Keep the project plan, weekly updates, technical proposals, problems and solutions in Feishu. Submit all deliverables through the GitHub repository."
+      ]
+    ],
+    [
+      "mentor",
+      ["沟通机制", "Communication"],
+      [
+        "定期与导师沟通，主动汇报进展，及时反馈问题和困难。如有延期风险，提前与导师协商调整计划。双方确认变更前，仍按原计划交付。",
+        "Keep your mentor up to date and raise problems promptly. If a deadline is at risk, discuss changes in advance. The original schedule applies until you and your mentor agree on a revision."
+      ]
+    ],
+    [
+      "development",
+      ["开发规范", "Development"],
+      [
+        "按项目要求开发代码、编写测试和文档，遵循社区贡献规范。提交前完成必要的自测，确保代码质量。",
+        "Write the code, tests and documentation the project requires. Follow the community’s contribution guidelines and test your changes before submitting them."
+      ]
+    ],
+    [
+      "review",
+      ["社区协作", "Collaboration"],
+      [
+        "通过 GitHub Issue 和 Pull Request 记录技术讨论、问题及代码变更，及时回应社区评审意见并完成相应修改。",
+        "Use GitHub Issues and Pull Requests to document technical discussions, problems and code changes. Respond to reviews promptly and make the requested revisions."
+      ]
+    ],
+    [
+      "delivery",
+      ["成果验收", "Acceptance"],
+      [
+        "成果须满足项目申请书约定的技术指标和交付要求，做到可验证、可复现，并提供完整的构建、运行及测试说明。",
+        "Meet the technical targets and delivery requirements in your proposal. Include complete build, run and test instructions so others can verify and reproduce your results."
+      ]
+    ],
+    [
+      "ai",
+      ["AI 使用规范", "Use of AI"],
+      [
+        "鼓励合理使用 AI 工具提高开发效率。开发者是所提交成果的唯一责任人，须亲自审查、确认所有提交的代码，并对其正确性、质量及安全性承担全部责任。文档须表达准确、语言通顺、逻辑清晰。过度使用 AI 生成内容、明显影响阅读体验的文档不符合要求。",
+        "You are encouraged to use AI tools where they help. You alone are responsible for your submissions. Personally review and approve all code and take responsibility for its correctness, quality and security. Documentation must be accurate, clear, coherent and natural to read. Excessive AI-generated text that makes a document hard to read is unacceptable."
+      ]
+    ],
+    [
+      "conduct",
+      ["行为规范", "Conduct"],
+      [
+        "尊重社区成员，遵守开源之夏及项目社区的管理规定、行为准则和开源许可证要求。",
+        "Respect other community members. Follow the rules and codes of conduct of OSPP and the project community, and comply with applicable open source licenses."
+      ]
+    ]
+  ],
+  "projects": [
+    {
+      "id": "268d90118",
+      "name": ["童永康", "Yongkang Tong"],
+      "record": "G5Wvwuq0diXiNgkzwp1cCGsxnng?fromScene=spaceOverview",
+      "title": [
+        "基于 Buddy Compiler 的多系列深度与几何估计模型 RISC-V 适配",
+        "Porting depth and geometry estimation models to RISC-V with Buddy Compiler"
+      ],
+      "field": ["计算机视觉", "Computer vision"],
+      "level": ["挑战", "Challenge"],
+      "mentor": "Hongbin",
+      "problem": [
+        "Buddy Compiler 的视觉示例对深度与几何估计的支持还不完整。项目拟在 RISC-V 上适配 Video Depth Anything、MiDaS、Lite-Mono、MoGe 和 Metric3D，补齐模型导入、编译和推理所需的算子。",
+        "Buddy Compiler’s vision examples have limited support for depth and geometry estimation. The project will address gaps in operator support to import, compile and run Video Depth Anything, MiDaS, Lite-Mono, MoGe and Metric3D on RISC-V."
+      ],
+      "outcome": [
+        "为五个模型系列提供端到端推理示例。用相同的权重和输入对照官方实现，提交数值误差报告、回归测试、真机耗时与峰值内存数据，以及复现说明。",
+        "Provide end-to-end examples for all five model families. Compare results against the official implementations with identical weights and inputs. Deliver error reports, regression tests, execution time and peak memory measurements on hardware, and instructions for reproducing them."
+      ]
+    },
+    {
+      "id": "268d90119",
+      "name": ["林立森", "Lisen Lin"],
+      "record": "WvQTw3jWcie2y2kpStjcmuOZn9e",
+      "title": [
+        "面向 RISC-V 集群的大模型流水线并行推理：阶段划分、跨节点通信与 10GbE 互联",
+        "Pipeline-parallel LLM inference on RISC-V clusters: stage partitioning, cross-node communication and 10GbE"
+      ],
+      "field": ["分布式推理", "Distributed inference"],
+      "level": ["进阶", "Advanced"],
+      "mentor": "Hongbin",
+      "problem": [
+        "大模型的权重与 KV cache 可能超出单块 K3 开发板的内存。现有的层划分用于加速编译，尚不能让多块板接力执行推理。项目拟按层划分推理阶段，用 MPI 在节点间传递中间结果。",
+        "Model weights and the KV cache can exceed the memory of a single K3 board. Existing layer partitioning speeds up compilation but cannot distribute inference across boards. The project will split the model into stages by layer and pass intermediate results between nodes using MPI."
+      ],
+      "outcome": [
+        "在 x86 和 K3 集群上验证流水线推理，逐个比对生成的词元，确保与单机输出一致。实测 10GbE 和千兆网络下的性能差异，提供多节点部署文档与评估报告。",
+        "Verify that the pipeline on x86 and K3 clusters matches single-node output token by token. Benchmark 10GbE against gigabit Ethernet and publish a multi-node deployment guide and evaluation report."
+      ]
+    },
+    {
+      "id": "268d90120",
+      "name": ["黄思晨", "Sichen Huang"],
+      "record": "DmQvw0FZ6iUL9Xk0Q8QcIMSEnxc",
+      "title": [
+        "基于 RuyiAI Buddy-MLIR 的 LLM Prefill 矩阵算子优化",
+        "Optimizing LLM prefill matrix operations in RuyiAI Buddy-MLIR"
+      ],
+      "field": ["矩阵计算", "Matrix computation"],
+      "level": ["基础", "Basic"],
+      "mentor": "Hongbin",
+      "problem": [
+        "K3 上的 FP16 Linear 在普通内存中准备矩阵数据，未利用片上紧耦合内存（TCM）。项目拟用两个 TCM 缓冲区轮流存放数据，让 CPU 搬运下一块数据时，IME 矩阵引擎能同时计算当前块。",
+        "FP16 Linear on K3 prepares matrix data in regular memory. The project will alternate between two buffers in tightly coupled memory (TCM) so the CPU can load the next block while the IME matrix engine computes the current one."
+      ],
+      "outcome": [
+        "将双缓冲用于矩阵乘法，并为预填充阶段的注意力算子接入 IME。目标是将 FP16 Linear 和 FP16 Attention 的浮点性能利用率（MFU）分别提高到 15% 和 10% 以上，现有 INT4 计算路径提速 10% 以上。",
+        "Use double buffering for matrix multiplication and enable IME for prefill attention. Target over 15% model FLOPs utilization (MFU) for FP16 Linear and over 10% for FP16 Attention, and speed up the existing INT4 path by over 10%."
+      ]
+    },
+    {
+      "id": "268d90133",
+      "name": ["祁梓东", "Zidong Qi"],
+      "record": "T2V1w5onAiOyuVkWelgc13MLnnb",
+      "title": [
+        "面向 RISC-V 异构算力的模型推理算子设计与访存优化",
+        "Designing inference operators and optimizing memory access on heterogeneous RISC-V systems"
+      ],
+      "field": ["算子优化", "Kernel optimization"],
+      "level": ["进阶", "Advanced"],
+      "mentor": "Hongbin",
+      "problem": [
+        "K3 的 IME 矩阵乘法目前只用一个 8×8 累加器，缺少沿 K 维度的数据复用和线程划分。项目拟开发分块微内核，在线程间分配计算任务，并复用 TCM 中的数据。",
+        "The K3 IME matrix multiplication path uses a single 8×8 accumulator. It lacks data reuse along the K dimension and thread partitioning. The project will develop a tiled microkernel, divide work across threads and reuse data in TCM."
+      ],
+      "outcome": [
+        "目标是在四线程下让 512×512×1024 矩阵乘法达到 140 GFLOPS 以上。让 BGE-M3 的 144 个矩阵乘法全部走 IME 路径，整模型输出与参考结果的余弦相似度不低于 0.9999，并在至少三个模型家族上验证复用能力。",
+        "Target at least 140 GFLOPS for a 512×512×1024 matrix multiplication on four threads. Run all 144 BGE-M3 matrix multiplications on IME, with cosine similarity of at least 0.9999 against reference model output. Test reuse across at least three model families."
+      ]
+    },
+    {
+      "id": "268d90134",
+      "name": ["蒋新逸", "Xinyi Jiang"],
+      "record": "ItbSwCWm7ix3Fokncu8cEzVbnIc",
+      "title": [
+        "面向 RuyiAI/Buddy Compiler 的性能分析工具开发",
+        "Building a performance profiler for RuyiAI and Buddy Compiler"
+      ],
+      "field": ["开发工具", "Developer tools"],
+      "level": ["进阶", "Advanced"],
+      "mentor": "Hongbin",
+      "problem": [
+        "Buddy Compiler 已能通过 MLIR/LLVM 分析编译期性能，但很难把模型算子、编译过程和硬件执行数据对应起来，因而难以判断一次推理的瓶颈在哪一层。",
+        "Buddy Compiler can already profile compilation with MLIR/LLVM. It is still difficult to connect model operators, compilation steps and hardware execution data to identify which layer limits inference performance."
+      ],
+      "outcome": [
+        "开发统一的性能分析工具，在 RISC-V 真机上分析端到端推理和 Triton-RISCV 算子，支持 RVV 静态分析。通过 Linux perf 采集 PMU 数据，关联并可视化各层结果，提供测试用例与文档。",
+        "Build a unified profiler for end-to-end inference and Triton-RISCV kernels on RISC-V hardware, with static RVV analysis. Collect PMU data through Linux perf, visualize how measurements relate across layers and provide tests and documentation."
+      ]
+    }
+  ]
+}

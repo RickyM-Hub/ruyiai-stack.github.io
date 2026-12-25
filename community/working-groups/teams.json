@@ -1,0 +1,95 @@
+{
+  "people": {
+    "zhang": {
+      "name": ["张洪滨", "Hongbin Zhang"],
+      "focus": ["RuyiAI 团队负责人", "RuyiAI team lead"],
+      "bio": [
+        "发起 Buddy Compiler 社区，研究 AI 系统软件与编译优化。担任 LFX 和开源之夏项目导师。",
+        "Founded the Buddy Compiler community, researches AI systems and compiler optimization, and mentors LFX and OSPP contributors."
+      ],
+      "url": "https://cfp.riscv-europe.org/eu-summit-2026/speaker/3ESJ8E/"
+    },
+    "chen": {
+      "name": ["陈逸轩", "Yixuan Chen"],
+      "focus": ["框架适配", "Framework integration"],
+      "bio": [
+        "参与 PyTorch 的 RISC-V 上游适配与向量优化，修复 Triton-RISCV CPU 后端的自动调优问题。",
+        "Works on upstream PyTorch support and vectorization for RISC-V. Fixed an autotuning issue in the Triton-RISCV CPU backend."
+      ],
+      "url": "https://pytorch.org/blog/explore-the-pytorch-day-china-2026-schedule/"
+    },
+    "wu": {
+      "name": ["吴欣桐", "Xintong Wu"],
+      "focus": ["编译与向量化", "Compiler vectorization"],
+      "bio": [
+        "优化 Buddy 编译器中端的向量归约与矩阵乘法，并将 Triton-RISCV 的矩阵乘法接入统一的向量化流程。",
+        "Optimizes vector reductions and matrix multiplication in Buddy and brings Triton-RISCV matmul into the shared vectorization pipeline."
+      ],
+      "url": "https://github.com/buddy-compiler/buddy-mlir/pull/1080"
+    },
+    "yan": {
+      "name": ["阎明铸", "Mingzhu Yan"],
+      "focus": ["代码生成与持续集成", "Code generation and CI"],
+      "bio": [
+        "参与 Triton-RISCV 原生代码生成与构建验证，改进 riscv64 平台 Python 安装包的自动构建流程。",
+        "Contributes to native code generation in Triton-RISCV and improves automated builds of Python wheels for riscv64."
+      ],
+      "url": "https://github.com/RuyiAI-Stack/triton-riscv/pull/156"
+    },
+    "li": {
+      "name": ["李泉毅", "Quanyi Li"],
+      "focus": ["后端适配与硬件验证", "Backends and hardware testing"],
+      "bio": [
+        "将 Buddy 工具链接入 TileLang-RISCV，补充 SG2044 和 K3 平台的矩阵乘法示例与验证用例。",
+        "Integrated the Buddy toolchain with TileLang-RISCV and contributed matrix multiplication examples and tests for SG2044 and K3."
+      ],
+      "url": "https://github.com/RuyiAI-Stack/tilelang-riscv/pull/10"
+    },
+    "yang": {
+      "name": ["杨延玲", "Yanling Yang"],
+      "focus": ["社区协作", "Community outreach"],
+      "bio": [
+        "在中国峰会上介绍开发者参与方式和开源实习计划，帮助新成员找到适合自己的贡献方向。",
+        "Introduced contribution paths and open source internships at the China Summit to help developers find their first task."
+      ],
+      "url": "https://mp.weixin.qq.com/s/O820g-c22YngzjYV5kMnAg"
+    }
+  },
+  "teams": [
+    {
+      "key": "compiler",
+      "members": ["zhang", "wu"],
+      "repo": "https://github.com/buddy-compiler/buddy-mlir",
+      "work": [
+        "张洪滨发起社区，吴欣桐参与向量化优化。遇到编译问题时，可以带着最小复现用例加入讨论，与维护者一起定位出错的 Pass，再补充回归测试。",
+        "Hongbin Zhang founded the community and Xintong Wu works on vectorization. Bring a small failing program, isolate the pass with a maintainer and turn the example into a regression test."
+      ]
+    },
+    {
+      "key": "triton",
+      "members": ["wu", "yan", "chen", "zhang"],
+      "repo": "https://github.com/RuyiAI-Stack/triton-riscv",
+      "work": [
+        "吴欣桐和阎明铸参与后端与构建验证，陈逸轩和张洪滨参与调优与性能对比。可以认领一个算子，分享输入形状、参考结果和耗时，邀请其他开发者在不同设备上复测。",
+        "Xintong Wu and Mingzhu Yan contribute to the backend and build checks. Yixuan Chen and Hongbin Zhang work on tuning and benchmarking. Share a kernel’s input shapes, expected output and timings for others to reproduce on different boards."
+      ]
+    },
+    {
+      "key": "tilelang",
+      "members": ["li", "zhang"],
+      "repo": "https://github.com/RuyiAI-Stack/tilelang-riscv",
+      "work": [
+        "张洪滨参与初始适配，李泉毅补充工具链和板端示例。欢迎有开发板的成员与后端开发者结对，用同一组矩阵输入核对指令、精度和性能。",
+        "Hongbin Zhang contributed initial support, and Quanyi Li added toolchain integration and board examples. Pair up with a backend developer to compare generated instructions, accuracy and performance on the same matrices."
+      ]
+    },
+    {
+      "key": "trex",
+      "members": [],
+      "work": [
+        "如果你在应用中遇到算子性能问题，可以在社区频道以 TReX 为主题发起讨论，写明芯片、输入形状和精度要求，邀请有相同硬件的开发者一起复测。",
+        "Start a TReX topic in the community channel with your chip, input shapes and accuracy requirements. Invite developers with the same hardware to reproduce the performance issue together."
+      ]
+    }
+  ]
+}

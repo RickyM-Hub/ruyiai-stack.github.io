@@ -1,0 +1,65 @@
+[
+  {
+    "date": "2026-12-03",
+    "time": "15:00–15:45",
+    "access": "Open",
+    "team": "Triton-RISCV",
+    "title": ["算子移植答疑", "Kernel porting Q&A"],
+    "details": [
+      "对照 PyTorch 检查矩阵乘法的精度，讨论如何导出中间表示。",
+      "Check matrix multiplication against PyTorch and inspect the IR."
+    ]
+  },
+  {
+    "date": "2026-12-10",
+    "time": "10:00–10:45",
+    "access": "Invited",
+    "team": "TileLang-RISCV",
+    "title": ["开发板验证讨论", "Board validation"],
+    "details": ["核对 K3 的工具链配置和 GEMM 测试结果。", "Review K3 toolchain settings and GEMM results."]
+  },
+  {
+    "date": "2026-12-15",
+    "time": "14:00–15:00",
+    "access": "Open",
+    "team": "Buddy Compiler",
+    "title": ["编译器开发交流", "Compiler office hours"],
+    "details": [
+      "用一个 MLIR 示例演示如何添加和测试优化 Pass。",
+      "Add and test an optimization pass using a small MLIR example."
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "time": "10:00–11:00",
+    "access": "Open",
+    "team": "RuyiAI",
+    "title": ["社区开发者例会", "Community meeting"],
+    "details": [
+      "分享模型部署进度，讨论 PyTorch 真机测试结果和新贡献者可以参与的任务。",
+      "Discuss deployment progress, PyTorch testing on real hardware and tasks for new contributors."
+    ]
+  },
+  {
+    "date": "2026-12-21",
+    "time": "14:30–15:15",
+    "access": "Invited",
+    "team": "Triton-RISCV / TileLang-RISCV",
+    "title": ["算子性能联合评审", "Kernel performance review"],
+    "details": [
+      "对照两种后端的矩阵乘法实现，核对测试条件与性能差异。",
+      "Compare matrix multiplication implementations and review benchmark conditions across backends."
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "time": "16:00–17:00",
+    "access": "Open",
+    "team": "RuyiAI",
+    "title": ["新贡献者交流", "New contributor session"],
+    "details": [
+      "介绍工作组和开放任务，演示如何准备第一次提交。",
+      "Explore working groups and prepare a first submission."
+    ]
+  }
+]
