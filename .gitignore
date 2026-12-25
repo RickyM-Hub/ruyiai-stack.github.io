@@ -1,0 +1,16 @@
+# Local dependencies and Python caches
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.log
+*.tmp
