@@ -1,0 +1,717 @@
+/* Community and calendar */
+.groups {
+  overflow-wrap: anywhere;
+}
+.core h2 {
+  margin: 35px 0 12px;
+}
+.core > p {
+  max-width: 59em;
+}
+.groups p,
+.groups ol,
+.calendar p {
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.people {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 28px 0 56px;
+}
+.people article {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 24px;
+  scroll-margin-top: var(--offset);
+}
+.people header,
+.people h3 a,
+.team-grid nav a,
+.join-guide > div a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.people header > span {
+  background: #e4eeff;
+  color: #2149aa;
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+}
+.people article:nth-child(3n + 2) header > span {
+  background: #e2f5f3;
+  color: #106462;
+}
+.people article:nth-child(3n) header > span {
+  background: #ede9ff;
+  color: #503ba2;
+}
+.people h3 a {
+  font-size: 20px;
+  width: fit-content;
+  gap: 8px;
+}
+.people h3 .i {
+  width: 15px;
+  height: 15px;
+  color: #637998;
+}
+.people small {
+  display: block;
+  font-size: 14px;
+  color: #35517a;
+  margin-top: 4px;
+}
+.people p {
+  font-size: 15px;
+  margin-top: 15px;
+}
+.people h3 a:hover,
+.calendar .project-row a,
+.team-grid a,
+.join-guide a {
+  color: var(--action);
+}
+.groups .use-top {
+  margin-bottom: 18px;
+}
+.groups .use-top h2,
+.groups .more {
+  margin: 0;
+}
+.team-grid section {
+  display: grid;
+  grid-template-columns: 32% minmax(0, 1fr);
+  gap: 4%;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+.team-grid h3 {
+  font-size: 21px;
+  line-height: 1.4;
+}
+.team-grid nav,
+.roster,
+.join-guide > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+.team-grid nav a,
+.join-guide > div a {
+  gap: 6px;
+  font-weight: 550;
+}
+.team-grid .i,
+.join-guide .i {
+  width: 16px;
+  height: 16px;
+}
+.roster {
+  gap: 8px 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.roster a {
+  color: #385587;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-color: #c3d3ee;
+}
+.roster a:hover {
+  color: var(--action);
+  text-decoration-color: currentColor;
+}
+.join-guide {
+  background: var(--wash);
+  padding: 28px 32px;
+  border-radius: 12px;
+  margin-top: 22px;
+}
+.groups .join-guide h2 {
+  margin: 0 0 14px;
+}
+.join-guide ol {
+  padding-left: 1.45em;
+  margin-bottom: 20px;
+}
+.join-guide li {
+  padding: 4px;
+}
+/* OSPP follows the wiki's reading order. The edition sits above both columns. */
+.reading.standalone.ospp {
+  --doc-nav: 15px;
+  row-gap: 0;
+}
+.ospp .doc-row {
+  grid-column: 1/-1;
+}
+.ospp .reading-main {
+  font-size: 17px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.ospp h1 span,
+.ospp-author {
+  color: var(--action);
+}
+.ospp .toc {
+  margin-top: 30px;
+  font-size: 15px;
+}
+.ospp .toc a {
+  padding-block: 8px;
+}
+.ospp .depth3 small {
+  color: var(--muted);
+  font-size: 13px;
+  margin-left: 4px;
+  font-weight: 430;
+}
+.ospp:lang(en) .toc small {
+  display: block;
+  margin: 0;
+}
+.ospp .reading-main [id] {
+  scroll-margin-top: var(--offset);
+}
+.ospp h2 {
+  margin: 38px 0 16px;
+  font-size: clamp(22px, 1.95cqw, 27px);
+}
+.ospp :is(p, dd, li) {
+  color: #334966;
+}
+.ospp :is(dt, strong) {
+  font-weight: 650;
+  color: var(--ink);
+}
+#ospp-overview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  border-top: 1px solid var(--line);
+  margin-top: 26px;
+  padding-top: 22px;
+}
+#ospp-overview h2 {
+  margin: 0;
+}
+#ospp-overview p {
+  flex-basis: 100%;
+  font-size: 18px;
+}
+.ospp dl {
+  margin: 0;
+  background: var(--wash);
+  padding: 3px 24px;
+  border-radius: 12px;
+}
+.ospp dl > div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 0 10px;
+}
+.ospp:lang(en) dl > div {
+  grid-template-columns: 8.2em minmax(0, 1fr);
+}
+.ospp dl > div + div {
+  border-top: 1px solid var(--line);
+}
+.ospp dd {
+  margin: 0;
+}
+.ospp ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rule;
+  display: grid;
+  gap: 18px;
+}
+.ospp li {
+  display: grid;
+  grid-template-columns: 26px 6em minmax(0, 1fr);
+  gap: 12px;
+  counter-increment: rule;
+}
+.ospp:lang(en) li {
+  grid-template-columns: 26px 8.2em minmax(0, 1fr);
+}
+.ospp li::before {
+  content: counter(rule, decimal-leading-zero);
+  color: var(--action);
+  font: 550 14px/2.18 var(--mono);
+}
+.ospp article {
+  padding: 32px 0 26px;
+  border-top: 1px solid var(--line);
+}
+.ospp h3 {
+  font-size: clamp(19px, 1.5cqw, 22px);
+  line-height: 1.6;
+  text-wrap: pretty;
+  font-weight: 650;
+}
+.ospp h3 svg {
+  color: var(--action);
+  vertical-align: baseline;
+  width: 0.75em;
+  height: 0.75em;
+}
+.ospp-author {
+  white-space: nowrap;
+}
+.ospp-author small {
+  font-size: 0.75em;
+  font-weight: 500;
+}
+.ospp-divider {
+  color: #b2c3e1;
+  margin: 0 0.18em;
+  font-weight: 400;
+}
+.ospp article p {
+  margin-top: 14px;
+}
+.ospp article strong {
+  margin-right: 0.7em;
+}
+.ospp:lang(en) article strong::after {
+  content: ":";
+}
+.ospp-meta,
+.ospp-sources {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-size: 14px;
+}
+.ospp-meta {
+  margin-top: 18px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ospp-meta a {
+  margin-left: auto;
+}
+.ospp-sources {
+  column-gap: 16px;
+}
+.ospp-meta a,
+.ospp-sources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--action);
+  font-weight: 570;
+  min-height: 44px;
+}
+.ospp :is(article, .ospp-sources) a:hover {
+  color: var(--action);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@container (max-width:1140px) {
+  .ospp .inline-toc {
+    min-width: 0;
+  }
+  .ospp .inline-toc :is(summary, a),
+  .ospp .reading-tools button {
+    min-height: 44px;
+    line-height: 1.5;
+    padding-block: 11px;
+  }
+  .ospp .reading-tools {
+    margin: 0;
+    gap: 8px;
+  }
+  .ospp .inline-toc .depth3 {
+    margin-left: 10px;
+    border-left: 2px solid var(--line);
+    border-radius: 0;
+  }
+  .ospp .reading-main h1 {
+    margin-bottom: 6px;
+  }
+  #ospp-overview {
+    margin-top: 14px;
+  }
+}
+@container (max-width:700px) {
+  .ospp .reading-main {
+    font-size: 16px;
+  }
+  #ospp-overview {
+    padding-top: 20px;
+    row-gap: 4px;
+  }
+  #ospp-overview p {
+    font-size: 17px;
+  }
+  .ospp h2 {
+    margin: 28px 0 12px;
+  }
+  .ospp dl {
+    padding: 2px 16px;
+  }
+  .ospp dl > div,
+  .ospp:lang(en) dl > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .ospp li,
+  .ospp:lang(en) li {
+    grid-template-columns: 22px 1fr;
+    gap: 3px 8px;
+  }
+  .ospp li span {
+    grid-column: 2;
+  }
+  .ospp .depth3 small {
+    display: block;
+    margin: 0;
+  }
+  .ospp article {
+    padding: 22px 0 14px;
+  }
+  .ospp-meta {
+    gap: 2px 14px;
+  }
+  .ospp-meta a {
+    margin: 0;
+    width: 100%;
+  }
+  .ospp-sources {
+    gap: 0 10px;
+    font-size: 13px;
+  }
+  .ospp-sources a {
+    gap: 3px;
+  }
+  .ospp-sources svg {
+    width: 13px;
+    height: 13px;
+  }
+  #ospp-overview .ospp-sources:lang(zh) {
+    column-gap: 8px;
+    justify-content: space-between;
+    flex-grow: 1;
+  }
+  #ospp-contact .ospp-sources {
+    font-size: 14px;
+  }
+}
+.schedule-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 18px;
+  background: #f1f6ff;
+  color: #455d81;
+  border-radius: 9px;
+  margin: 18px 0 28px;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.schedule-note a {
+  color: var(--action);
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.calendar-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+  gap: 4.2cqw;
+  align-items: start;
+}
+.month {
+  padding: 22px 26px 18px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+.month header,
+.month nav,
+.month nav a,
+.meeting-time,
+#agenda strong {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.month h2,
+#agenda h2 {
+  margin: 0;
+  font-size: clamp(20px, 1.75cqw, 26px);
+}
+.month nav a {
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.month nav .i {
+  width: 19px;
+  height: 19px;
+}
+.month nav a:hover {
+  border-color: #86a1de;
+}
+.month nav .today-link {
+  padding: 7px 14px;
+}
+.month-prev .i {
+  transform: rotate(180deg);
+}
+.dates {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin: 18px 0 12px;
+  gap: 4px;
+  text-align: center;
+}
+.dates > b {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 9px 0;
+}
+.dates a {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  align-content: center;
+  min-height: clamp(54px, 4.6cqw, 70px);
+  font-size: 17px;
+  font-weight: 550;
+  border-radius: 9px;
+  border: 1px solid #eef2f9;
+  font-variant-numeric: tabular-nums;
+}
+.dates a:hover,
+.dates .today {
+  background: #f3f7ff;
+  color: var(--action);
+  border-color: #a3bdf5;
+}
+.dates a[aria-current] {
+  background: #e0ebff;
+  color: #1344cf;
+  border-color: var(--action);
+  font-weight: 750;
+}
+.dates small {
+  display: flex;
+  gap: 4px;
+  height: 7px;
+}
+.month i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 7px;
+}
+.month .Open {
+  background: #007d74;
+}
+.month .Invited {
+  background: #9654cf;
+}
+.month .access {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  gap: 5px;
+}
+.month .access a {
+  padding: 6px 12px;
+  border-radius: 19px;
+  border-color: transparent;
+  color: var(--muted);
+}
+.month .access .chosen {
+  background: #ecf2ff;
+  color: #154cbb;
+  border-color: #b5c9f5;
+}
+#agenda {
+  padding-top: 6px;
+  scroll-margin-top: var(--offset);
+}
+#agenda h2 {
+  margin: 10px 0 20px;
+}
+#agenda details,
+.no-meeting {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+#agenda summary {
+  cursor: pointer;
+  list-style: none;
+}
+#agenda summary::-webkit-details-marker {
+  display: none;
+}
+.meeting-time {
+  font-size: 14px;
+  font-weight: 570;
+  color: var(--muted);
+  justify-content: start;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.tag {
+  border-radius: 6px;
+  padding: 3px 8px;
+  line-height: 1.35;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tag.Open {
+  color: #00675d;
+  background: #dff6ee;
+}
+.tag.Invited {
+  color: #7443a8;
+  background: #f2e8ff;
+}
+#agenda strong {
+  font-weight: 640;
+  margin: 10px 0 4px;
+  font-size: 19px;
+}
+#agenda details[open] svg {
+  transform: rotate(180deg);
+}
+#agenda small {
+  font-size: 14px;
+  color: var(--muted);
+}
+#agenda p {
+  margin-top: 9px;
+  font-size: 15px;
+}
+.calendar .project-row {
+  padding-top: 20px;
+}
+@container (max-width:1000px) {
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width:850px) {
+  .calendar-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  #agenda {
+    scroll-margin-top: min(30dvh, 182px);
+  }
+  .month nav a {
+    min-width: 40px;
+    min-height: 40px;
+    justify-content: center;
+  }
+  .team-grid section {
+    grid-template-columns: 1fr;
+    gap: 13px;
+    padding: 23px 0;
+  }
+  .month,
+  .people article,
+  .join-guide {
+    padding: 18px;
+  }
+  .schedule-note {
+    align-items: start;
+    margin: 12px 0 20px;
+  }
+}
+@container (max-width:650px) {
+  .people {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 20px 0 36px;
+  }
+  .groups p,
+  .groups ol {
+    font-size: 15px;
+  }
+  .month {
+    padding: 14px 10px 10px;
+  }
+  .month h2 {
+    font-size: 17px;
+  }
+  .month header,
+  .month nav {
+    gap: 5px;
+  }
+  .month header {
+    flex-wrap: wrap;
+  }
+  .month header nav {
+    margin-left: auto;
+  }
+  .month nav a,
+  .month nav .today-link {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+  .month nav .i {
+    width: 17px;
+    height: 17px;
+  }
+  .dates {
+    gap: 2px;
+    margin-top: 9px;
+  }
+  .month .access a {
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .dates a {
+    min-height: 42px;
+    font-size: 15px;
+    border-radius: 6px;
+    gap: 3px;
+  }
+  .dates > b {
+    font-size: 12px;
+  }
+  .schedule-note {
+    display: block;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .schedule-note a {
+    margin-left: 6px;
+  }
+  .calendar .project-row {
+    font-size: 14px;
+  }
+}

@@ -1,118 +1,34 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <!-- Google tag (gtag.js) -->
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RuyiAI · 让 AI 运行在 RISC-V 上</title>
+    <meta
+      name="description"
+      content="RuyiAI 是面向 RISC-V 的开源 AI 系统软件栈。用它编译和部署 PyTorch 模型，为不同芯片开发高性能算子。"
+    />
+    <link rel="icon" href="assets/images/logos/logo-ruyi-nav.png" type="image/png" />
+    <link rel="stylesheet" href="assets/css/site.css" />
+    <link rel="stylesheet" href="assets/css/docs.css" />
+    <link rel="stylesheet" href="assets/css/blog-news.css" />
+    <link rel="stylesheet" href="assets/css/community.css" />
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-EKPLN2R848"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-EKPLN2R848');
-    </script>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RuyiAI</title>
-    <meta name="description" content="RuyiAI — 面向 RISC-V 架构的人工智能系统软件栈。" />
-    <link rel="icon" href="./assets/logo-ruyi-nav.png" type="image/png" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&amp;family=Noto+Sans+SC:wght@400..800&amp;display=swap" />
-    <link rel="stylesheet" href="./styles.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+    <script type="module" src="assets/js/main.js"></script>
   </head>
-
-  <body data-page="index">
-    <a class="skip" href="#main" data-i18n="nav.skip">跳到正文</a>
-    <header id="masthead"></header>
-
-    <main id="main" tabindex="-1">
-      <section class="hero">
-        <div class="shell hero-grid">
-          <div>
-            <div class="eyebrow" data-i18n="hero.ecosystem">RuyiAI 开源生态</div>
-            <h1>RuyiAI</h1>
-            <p class="subtitle" data-i18n-html="hero.subtitle"><span>面向 RISC-V 架构的</span><span>人工智能系统软件栈</span></p>
-            <p class="intro" data-i18n="hero.intro">使用 Buddy Compiler 编译 PyTorch 模型，通过 Triton 和 TileLang 开发高性能算子。</p>
-            <div class="hero-actions">
-              <a class="primary" href="docs.html#install"><span data-i18n="hero.install">安装 RuyiAI</span><i data-icon="arrow-right"></i></a>
-              <a class="secondary" href="docs.html#tutorial"><i data-icon="book-open"></i><span data-i18n="doc.tutorial">使用教程</span></a>
-            </div>
-            <a class="discussion" href="https://zulip.ruyicommunity.cn/#narrow/channel/4-RuyiAI" target="_blank" rel="noopener noreferrer">
-              <i data-icon="messages-square"></i><span data-i18n="hero.discussion">参与社区讨论</span><i data-icon="arrow-up-right"></i>
-            </a>
-          </div>
-          <figure class="sample">
-            <div class="sample-bar">
-              <span><i data-icon="file-code-2"></i>matmul.py</span>
-              <button type="button" data-copy><i data-icon="copy"></i><span data-i18n="code.copy">复制</span></button>
-            </div>
-            <pre tabindex="0"><code id="codeBlock"></code></pre>
-            <figcaption>
-              <span data-i18n="hero.matmul">PyTorch 矩阵乘法</span>
-              <a href="docs.html#example"><span data-i18n="hero.example">查看示例</span><i data-icon="arrow-right"></i></a>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
-      <section class="shell block">
-        <div class="section-title">
-          <h2 data-i18n="hero.components">核心组件</h2>
-          <a href="https://github.com/RuyiAI-Stack" target="_blank" rel="noopener noreferrer">
-            <span data-i18n="hero.repos">查看仓库</span> <i data-icon="arrow-up-right"></i>
-          </a>
-        </div>
-        <div class="card-grid">
-          <a class="card" href="docs.html#compiler">
-            <div class="card-top"><span><i data-icon="cpu"></i></span><i data-icon="arrow-right"></i></div>
-            <h3 data-i18n="nav.compiler">RuyiAI 编译器</h3>
-            <p data-i18n="nav.compilerDesc">基于 Buddy Compiler 与 MLIR，将 PyTorch 模型编译到 RISC-V。</p>
-          </a>
-          <a class="card" href="docs.html#operator-lang">
-            <div class="card-top"><span><i data-icon="code-xml"></i></span><i data-icon="arrow-right"></i></div>
-            <h3 data-i18n="nav.operatorLang">算子编程语言</h3>
-            <p data-i18n="nav.operatorLangDesc">使用 Triton 和 TileLang，为 RISC-V 编写高性能算子。</p>
-          </a>
-          <a class="card" href="docs.html#operator-lib">
-            <div class="card-top"><span><i data-icon="layers"></i></span><i data-icon="arrow-right"></i></div>
-            <h3 data-i18n="nav.operatorLib">算子库</h3>
-            <p data-i18n="nav.operatorLibDesc">针对不同的 RISC-V 硬件，选择适用的 BLAS 和深度学习算子。</p>
-          </a>
-        </div>
-      </section>
-
-      <section class="block architecture">
-        <div class="shell architecture-grid">
-          <div>
-            <h2 data-i18n="hero.overview">项目架构</h2>
-            <p data-i18n="hero.overviewDesc">从模型与算子到 RISC-V 后端，查看软件栈各层如何协作。</p>
-            <a href="docs.html#overview" data-i18n="hero.read">阅读架构文档</a>
-          </div>
-          <button type="button" class="diagram" aria-label="放大架构图" data-i18n="hero.zoom" data-zoom>
-            <img id="overviewImg" src="./assets/ruyiai-overview.png" alt="RuyiAI 架构概览" />
-            <i data-icon="maximize-2"></i>
-          </button>
-        </div>
-      </section>
-
-      <section class="shell block">
-        <div class="section-title">
-          <h2 data-i18n="footer.resources">开发者资源</h2>
-          <a href="docs.html#overview" data-i18n="hero.docs">所有文档</a>
-        </div>
-        <div class="resource-grid">
-          <a href="docs.html#install"><span data-i18n="doc.install">安装方式</span><i data-icon="arrow-right"></i></a>
-          <a href="docs.html#example"><span data-i18n="doc.example">第一个示例</span><i data-icon="arrow-right"></i></a>
-          <a href="docs.html#tutorial"><span data-i18n="doc.tutorial">使用教程</span><i data-icon="arrow-right"></i></a>
-          <a href="docs.html#contributor-guide"><span data-i18n="doc.contributorGuide">贡献与合作指引</span><i data-icon="arrow-right"></i></a>
-          <a href="blog.html"><span data-i18n="nav.blog">博客</span><i data-icon="arrow-right"></i></a>
-          <a href="docs.html#insights"><span data-i18n="nav.insights">洞察</span><i data-icon="arrow-right"></i></a>
-        </div>
-      </section>
-    </main>
-
-    <footer id="footer"></footer>
-    <script src="./i18n.js"></script>
-    <script src="./script.js"></script>
-    <script src="./search.js"></script>
+  <body data-page="home">
+    <a class="skip" href="#main">跳到正文 / Skip to content</a>
+    <div id="canvas" class="sheet" tabindex="-1">
+      <main id="main" class="shell destination">
+        <h1>RuyiAI · 让 AI 运行在 RISC-V 上</h1>
+        <p>
+          RuyiAI 是面向 RISC-V 的开源 AI 系统软件栈。用它编译和部署 PyTorch 模型，为不同芯片开发高性能算子。
+        </p>
+        <noscript>请启用 JavaScript 浏览网站。Please enable JavaScript to browse this site.</noscript>
+      </main>
+    </div>
+    <dialog aria-labelledby="heading"></dialog>
+    <div id="status" role="status" hidden></div>
   </body>
 </html>
