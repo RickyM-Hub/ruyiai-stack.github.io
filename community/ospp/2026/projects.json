@@ -1,34 +1,102 @@
 {
   "record": "KCBwwfFa0iHVIFk7iHvcpkjZn1f",
   "org": "https://summer.ospp.ac.cn/org/orgdetail/8d995d4c-b188-4690-9a53-c022dc7c19e3",
-  "repository": "https://github.com/buddy-compiler/buddy-mlir",
   "overview": [
-    "开源之夏（Open Source Promotion Plan，OSPP）面向高校学生。学生可以从开源社区发布的项目中选题，提交申请，入选后在社区导师指导下完成开发。2026 年，RuyiAI 的项目涵盖 RISC-V 上的模型适配、分布式推理、算子优化和性能分析。",
-    "The Open Source Promotion Plan (OSPP) connects university students with open source communities. Students choose a project and submit a proposal. Those selected work with a community mentor. In 2026, RuyiAI projects cover model porting, distributed inference, kernel optimization and performance profiling on RISC-V."
+    [
+      "开源之夏（Open Source Promotion Plan，OSPP）由中国科学院软件研究所于 2020 年发起，是“开源软件供应链点亮计划”的一部分。活动鼓励全球高校学生参与开源软件的开发与维护。中选后，你将在社区导师的指导下讨论技术方案、编写代码和测试，根据评审意见改进实现并完善文档。",
+      "The Institute of Software, Chinese Academy of Sciences, launched the Open Source Promotion Plan (OSPP) in 2020 to help university students worldwide contribute to open source software. Selected students work with a community mentor throughout the process, from discussing a design and writing code and tests to responding to reviews and improving documentation."
+    ],
+    [
+      "2026 年，RuyiAI 参与开源之夏领航计划，聚焦 AI 模型在 RISC-V 上的编译与推理。社区提出三个需求方向，你来发现问题、设计方案。例如，模型在开发板上推理耗时过长，你可以先找出耗时最多的算子，分析时间主要花在计算还是数据传输上，再提出优化方案和验证方法。",
+      "In 2026, RuyiAI is taking part in the OSPP Pioneer Program with three focus areas for compiling and running AI models on RISC-V. The community sets the direction. You identify a specific problem and propose a solution. For example, if a model runs slowly on a development board, you could profile inference, identify the most time-consuming operator and propose how to optimize it and measure the improvement."
+    ]
+  ],
+  "directions": [
+    {
+      "title": ["模型与算子适配", "Porting models and operators"],
+      "problem": [
+        "选一个在 RISC-V 上还无法运行的模型，跟踪 Buddy Compiler 导入、编译和执行模型的过程。补齐缺失的算子后，用同一组输入对比模型在开发板上的推理结果与 PyTorch 的参考输出。",
+        "Choose a model that does not yet run on RISC-V. Trace how Buddy Compiler imports, compiles and runs it. Implement a missing operator, then compare the output on the board with PyTorch using the same input."
+      ],
+      "background": [
+        "熟悉 Python 或 C++，了解 PyTorch 的张量操作，能阅读编译日志。",
+        "Familiarity with Python or C++, PyTorch tensor operations and compiler logs."
+      ],
+      "support": [
+        "导师会讲解模型导入和算子转换流程，提供测试样例，指导你远程使用开发板。",
+        "Mentors walk you through model import and operator lowering, share example models and tests, and help you use a development board remotely."
+      ]
+    },
+    {
+      "title": ["模型与算子性能优化", "Optimizing model and operator performance"],
+      "problem": [
+        "先测量单次推理耗时、每秒处理的样本数和内存占用。再尝试矩阵分块、向量化或减少数据搬运，检查计算结果是否准确，并对比优化前后整个模型的推理速度。",
+        "Measure the time per inference, samples processed per second and memory use. Try tiling a matrix operation, vectorizing a loop or reducing data movement. Check numerical accuracy and measure the impact on end-to-end inference."
+      ],
+      "background": [
+        "有基准测试经验，了解缓存、内存布局、向量指令或编译优化。",
+        "Experience with benchmarks and an understanding of caches, memory layouts, vector instructions or compiler optimizations."
+      ],
+      "support": [
+        "社区提供基准用例和测试硬件，导师会和你一起分析生成的代码、核对测量方法和实验结果。",
+        "The community provides benchmarks and hardware for testing. Mentors help you inspect generated code and review your measurements and results."
+      ]
+    },
+    {
+      "title": ["性能分析与调试工具", "Profiling and debugging tools"],
+      "problem": [
+        "为开发者设计工具，把模型中的算子与编译过程、硬件执行数据对应起来。例如，记录每轮编译变换前后的中间表示，帮助开发者定位模型从哪一步开始出错。",
+        "Build tools that connect model operators to compiler transformations and hardware measurements. For example, capture the intermediate representation before and after each compiler pass to help developers find where a model first goes wrong."
+      ],
+      "background": [
+        "能用 Python 或 C++ 编写命令行工具，熟悉日志处理、数据分析或测试用例编写。",
+        "Experience building command-line tools in Python or C++ and working with logs, data analysis or test cases."
+      ],
+      "support": [
+        "社区提供可复现的性能和编译问题，导师会指导你采集数据、设计诊断信息和验证工具。",
+        "The community shares reproducible examples of bottlenecks and compilation failures. Mentors help you plan data collection, design diagnostics and test your tools."
+      ]
+    }
   ],
   "participation": [
     [
-      "choose",
-      ["选择项目", "Choose a project"],
+      "explore",
+      ["了解需求方向", "Explore a focus area"],
       [
-        "先看项目要解决的问题和预期成果，结合自己的技术背景和可用硬件，选一个感兴趣的方向。",
-        "Read the problem and expected outcomes for each project. Consider your experience and the hardware you can access."
+        "从感兴趣的方向入手，阅读相关文档、示例和 Issue，试着复现一个问题。记录运行环境、操作步骤、预期结果和实际现象，想一想这个问题影响了哪些用户。",
+        "Pick a focus area, read the relevant documentation, examples and issues, and try to reproduce a problem. Note your environment, the steps you took, what you expected, what happened and who is affected."
       ]
     ],
     [
       "contact",
-      ["联系导师", "Talk to a mentor"],
+      ["联系社区导师", "Talk to a mentor"],
       [
-        "在 RuyiAI 的 Zulip 频道提问，或发邮件给张洪滨老师。请写明项目名称或编号，简要介绍相关经历、初步思路和想请教的问题。",
-        "Ask in the RuyiAI Zulip channel or email Hongbin Zhang. Include the project title or ID, your relevant experience, your proposed approach and any questions."
+        "在 RuyiAI 的 Zulip 频道发起讨论，或给张洪滨老师发邮件。请简要介绍你的技术背景、感兴趣的方向、已经做过的尝试和想请教的问题。如果需要开发板或测试环境，也可以一并说明。",
+        "Start a conversation in the RuyiAI Zulip channel or email Hongbin Zhang. Introduce your technical background and interests, describe what you have tried and ask specific questions. Mention any development board or test environment you need."
+      ]
+    ],
+    [
+      "proposal",
+      ["准备项目提案", "Draft a proposal"],
+      [
+        "写一份简短的提案，说明问题背景、现有方案的局限和你的技术路线。列出各阶段能交付的代码、测试或文档，并说明如何验证效果。通过 Zulip 或邮件向导师确认提交方式和时间，再按要求提交提案。",
+        "Write a short proposal describing the problem, the limits of current solutions and your proposed approach. List the code, tests or documentation you plan to deliver at each milestone and how you will verify the results. Ask a mentor on Zulip or by email where and when to submit your proposal, then follow their instructions."
+      ]
+    ],
+    [
+      "pitch",
+      ["参与提案交流", "Pitch your idea"],
+      [
+        "在社区提案交流会上用复现样例或测量数据介绍问题，说明你的方案能为用户带来哪些改进。与导师讨论方案的可行性和创新点，根据反馈调整项目范围、开发计划和验收指标。",
+        "Present your idea at a community pitch session. Use a reproducible example or measurements to show why the problem matters. Discuss feasibility, what is new and who benefits. Use the feedback to refine your scope, schedule and acceptance criteria."
       ]
     ],
     [
       "apply",
-      ["提交申请", "Apply through OSPP"],
+      ["正式申请项目", "Apply through OSPP"],
       [
-        "和导师确认技术方案与交付目标后，在申请期内通过 OSPP 官网提交项目申请书。申请资格和时间以当年官方公告为准。",
-        "Agree on an approach and deliverables with your mentor, then submit your proposal on the OSPP website during the application period. Check the official announcement for eligibility and dates."
+        "提案入选后，你将和导师共同确定项目任务、开发周期和预期成果。待社区在 OSPP 系统中创建对应项目后，再登录系统提交正式项目申请书。申请通过导师和组委会审核后，按项目约定的时间开始开发。",
+        "If the community selects your proposal, agree on the tasks, timeline and deliverables with your mentor. Once the community creates the project in the OSPP system, sign in and submit your formal application for that project. After approval by the mentor and the organizing committee, begin work on the agreed start date."
       ]
     ]
   ],

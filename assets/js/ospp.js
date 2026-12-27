@@ -15,30 +15,40 @@ import {
 import { $, all, icon, link } from "./ui.js";
 const osppWiki = "https://fcnum915x9w2.feishu.cn/wiki/";
 const osppEmail = "hongbin2019@iscas.ac.cn";
-const osppSections = [
-  ["ospp-overview", "开源之夏（OSPP）介绍", "About OSPP"],
-  ["ospp-contact", "如何联系我们并参与项目", "How to get in touch and apply"],
-  ["ospp-work", "项目实施规范", "Project guidelines"],
-  ["ospp-projects", "开源之夏项目", "OSPP projects"],
-];
+const osppSections = {
+  "ospp-overview": ["开源之夏（OSPP）介绍", "About OSPP"],
+  "ospp-directions": ["RuyiAI 领航项目方向", "RuyiAI Pioneer Program focus areas"],
+  "ospp-contact": ["如何联系我们并参与领航项目", "How to contact us and propose a Pioneer project"],
+  "ospp-work": ["项目实施规范", "Project guidelines"],
+  "ospp-projects": ["开源之夏项目", "OSPP projects"],
+};
+const directionBackground = ["技术基础", "Background:"];
+const directionSupport = ["社区支持", "Community support:"];
 
-const osppYears = ["2026"];
+// Each year has its own page release (major.minor.patch). Only the year belongs in URLs.
+const osppYears = [{ year: "2026", version: "1.0.0" }];
+const yearIds = osppYears.map(({ year }) => year);
 const osppEditions = {};
 export async function loadOspp(year = osppYear()) {
   if (!osppEditions[year]) osppEditions[year] = await loadJSON(`community/ospp/${year}/projects.json`);
 }
-export const loadOsppIndex = () => Promise.allSettled(osppYears.map(loadOspp));
-export const osppKeywords = `${osppYears.join(" ")} Open Source Promotion Plan 飞书项目总览 Feishu overview`;
-export const osppYear = () => (osppYears.includes(params.get("year")) ? params.get("year") : osppYears[0]);
+export const loadOsppIndex = () => Promise.allSettled(yearIds.map(loadOspp));
+export const osppKeywords = `${yearIds.join(" ")} Open Source Promotion Plan 飞书项目总览 Feishu overview`;
+export const osppYear = () => (yearIds.includes(params.get("year")) ? params.get("year") : yearIds[0]);
 
 export function osppSearchEntries() {
-  return osppYears.flatMap((year) => {
+  return yearIds.flatMap((year) => {
     if (!osppEditions[year]) return [];
-    const { overview, participation, rules, projects } = osppEditions[year];
+    const { overview, directions, participation, rules, projects } = osppEditions[year];
     const kind = `${label("ospp")} ${year}`;
     const shared = [year, ...labels.ospp, "Open Source Promotion Plan", "飞书 Feishu"];
-    const sections = [overview, [...participation, osppEmail], rules].map((content, i) => {
-      const [section, ...title] = osppSections[i];
+    const sections = Object.entries({
+      "ospp-overview": overview,
+      "ospp-directions": [directionBackground, directionSupport, ...directions.map((d) => Object.values(d))],
+      "ospp-contact": [...participation, osppEmail],
+      "ospp-work": rules,
+    }).map(([section, content]) => {
+      const title = osppSections[section];
       return {
         key: "ospp",
         opts: { year, section },
@@ -112,15 +122,19 @@ function osppRow({ id, name, title, field, level, mentor, record, problem, outco
       ${link(url, t("OSPP 项目详情", "OSPP details") + " · " + id)}</div>
   </article>`;
 }
+function osppDirection({ title, problem, background, support }) {
+  return `<div class="ospp-direction">
+    <h3>${t(...title)}</h3>
+    <p>${t(...problem)}</p>
+    <p><strong>${t(...directionBackground)}</strong>${t(...background)}</p>
+    <p><strong>${t(...directionSupport)}</strong>${t(...support)}</p>
+  </div>`;
+}
 export function osppPage() {
   const year = osppYear();
-  const { record, org, repository, overview, participation, rules, projects } = osppEditions[year];
+  const { record, org, overview, directions, participation, rules, projects } = osppEditions[year];
   const organization = org + "?lang=" + t("zh", "en");
   const actions = {
-    choose: go("ospp", t("查看本页项目", "Browse projects") + icon("down"), "", {
-      year,
-      section: "ospp-projects",
-    }),
     contact:
       link(chat, t("加入 RuyiAI 讨论", "Join the RuyiAI discussion")) +
       `<a href="mailto:${osppEmail}">${osppEmail}</a>`,
@@ -128,42 +142,41 @@ export function osppPage() {
   };
   const contents = t("本文目录", "On this page");
   const toc =
-    osppSections.map(([section, ...title]) => go("ospp", t(...title), "depth2", { year, section })).join("") +
+    Object.entries(osppSections)
+      .map(([section, title]) => go("ospp", t(...title), "depth2", { year, section }))
+      .join("") +
     projects
       .map(({ id, name, field }) =>
         go("ospp", t(...name) + ` <small>${t(...field)}</small>`, "depth3", { year, section: "ospp-" + id }),
       )
       .join("");
-  const block = (index, body) => {
-    const [id, ...title] = osppSections[index];
-    return `<section id="${id}"><h2>${t(...title)}</h2>${body}</section>`;
-  };
+  const block = (id, body) => `<section id="${id}"><h2>${t(...osppSections[id])}</h2>${body}</section>`;
   return `<div class="shell reading standalone ospp">
     <div class="doc-row"><div class="crumb">${go("home", "RuyiAI")} / <span>${t("社区与合作", "Community")}</span></div>
-      <label class="version"><span>${t("版本", "Version")}</span><select id="ospp-year" aria-label="${t("开源之夏年度版本", "OSPP edition")}">
-        ${osppYears.map((y) => `<option${y === year ? " selected" : ""}>${y}</option>`).join("")}</select></label></div>
+      <label class="version"><span>${t("版本", "Version")}</span><select id="ospp-year" aria-label="${t("开源之夏年度与版本", "OSPP year and version")}">
+        ${osppYears.map(({ year: y, version }) => `<option value="${y}"${y === year ? " selected" : ""}>${y} · v${version}</option>`).join("")}</select></label></div>
     <div class="reading-main">
       <h1>${t("RuyiAI <span>OSPP</span> 开源之夏", "Open Source Promotion Plan <span>(OSPP)</span>")}</h1>
       <div class="reading-tools"><details class="inline-toc"><summary>${contents}</summary>${toc}</details><button data-share>${t("复制链接", "Copy link")}</button></div>
       ${block(
-        0,
+        "ospp-overview",
         `<nav class="ospp-sources" aria-label="${t("相关资料", "Resources")}">
         ${link(osppWiki + record, t("飞书项目总览", "Feishu overview"))}
         ${link(organization, t("OSPP 官方组织页", "RuyiAI on OSPP"))}
-        ${link(repository, t("GitHub 成果仓库", "Project repository on GitHub"))}
-      </nav><p>${t(...overview)}</p>`,
+      </nav>${overview.map((paragraph) => `<p>${t(...paragraph)}</p>`).join("")}`,
       )}
+      ${block("ospp-directions", directions.map(osppDirection).join(""))}
       ${block(
-        1,
+        "ospp-contact",
         `<dl>${participation
           .map(
             ([key, title, body]) => `<div><dt>${t(...title)}</dt><dd>${t(...body)}
-        <div class="ospp-sources">${actions[key]}</div></dd></div>`,
+        ${actions[key] ? `<div class="ospp-sources">${actions[key]}</div>` : ""}</dd></div>`,
           )
           .join("")}</dl>`,
       )}
-      ${block(2, `<ol>${rules.map(([id, title, body]) => `<li id="ospp-rule-${id}"><strong>${t(...title)}</strong><span>${t(...body)}</span></li>`).join("")}</ol>`)}
-      ${block(3, projects.map(osppRow).join(""))}
+      ${block("ospp-work", `<ol>${rules.map(([id, title, body]) => `<li id="ospp-rule-${id}"><strong>${t(...title)}</strong><span>${t(...body)}</span></li>`).join("")}</ol>`)}
+      ${block("ospp-projects", projects.map(osppRow).join(""))}
     </div>
     <aside class="toc"><strong>${contents}</strong>${toc}<button data-share>${t("复制当前链接", "Copy link")} ${icon("external")}</button></aside>
   </div>`;

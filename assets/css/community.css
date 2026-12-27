@@ -175,6 +175,13 @@
 .ospp .toc a {
   padding-block: 8px;
 }
+.ospp .toc .depth2 {
+  padding-left: 12px;
+}
+.ospp .toc .depth2,
+.ospp h2 {
+  text-wrap: balance;
+}
 .ospp .depth3 small {
   color: var(--muted);
   font-size: 13px;
@@ -216,6 +223,14 @@
   flex-basis: 100%;
   font-size: 18px;
 }
+.ospp-direction + .ospp-direction {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.ospp-direction p {
+  margin-top: 8px;
+}
 .ospp dl {
   margin: 0;
   background: var(--wash);
@@ -226,7 +241,7 @@
   display: grid;
   grid-template-columns: 6em minmax(0, 1fr);
   gap: 16px;
-  padding: 18px 0 10px;
+  padding: 18px 0;
 }
 .ospp:lang(en) dl > div {
   grid-template-columns: 8.2em minmax(0, 1fr);
@@ -290,7 +305,8 @@
 .ospp article p {
   margin-top: 14px;
 }
-.ospp article strong {
+.ospp article strong,
+.ospp-direction strong {
   margin-right: 0.7em;
 }
 .ospp:lang(en) article strong::after {
@@ -409,11 +425,6 @@
   .ospp-sources svg {
     width: 13px;
     height: 13px;
-  }
-  #ospp-overview .ospp-sources:lang(zh) {
-    column-gap: 8px;
-    justify-content: space-between;
-    flex-grow: 1;
   }
   #ospp-contact .ospp-sources {
     font-size: 14px;
