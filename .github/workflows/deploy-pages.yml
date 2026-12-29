@@ -1,0 +1,77 @@
+name: Deploy Pages
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref == format('refs/heads/{0}', vars.PAGES_BRANCH) && vars.PAGES_BRANCH != ''
+    uses: ./.github/workflows/website-test.yml
+    with:
+      stage: before
+      revision: ${{ inputs.revision || github.sha }}
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    concurrency: pages
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    outputs:
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+      - name: Publish only the tested branch tip and website files
+        env:
+          PAGES_BRANCH: ${{ vars.PAGES_BRANCH }}
+        run: |
+          test "$GITHUB_REF" = "refs/heads/$PAGES_BRANCH"
+          tip=$(git ls-remote --exit-code origin "$GITHUB_REF" | cut -f1)
+          test "$(git rev-parse HEAD)" = "$tip"
+          mkdir "$RUNNER_TEMP/public"
+          cp -R *.html search.json assets blog-news community docs "$RUNNER_TEMP/public/"
+          echo "<!-- revision: $tip -->" >> "$RUNNER_TEMP/public/index.html"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/public
+      - uses: actions/deploy-pages@v5
+        id: pages
+      - name: Wait for the deployed revision
+        env:
+          SITE_URL: ${{ steps.pages.outputs.page_url }}
+        run: |
+          revision=$(git rev-parse HEAD)
+          for attempt in {1..12}; do
+            if curl --max-time 15 -fsSL "${SITE_URL%/}/?revision=$revision" | grep -F "<!-- revision: $revision -->"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo 'Pages is not serving the tested revision.'
+          exit 1
+
+  verify:
+    needs: deploy
+    uses: ./.github/workflows/website-test.yml
+    with:
+      stage: live
+      revision: ${{ inputs.revision || github.sha }}
+      site_url: ${{ needs.deploy.outputs.url }}

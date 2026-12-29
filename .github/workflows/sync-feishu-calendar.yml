@@ -1,0 +1,125 @@
+name: Sync Feishu calendar
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish verified public meetings to the configured Pages branch
+        type: boolean
+        default: false
+      allow_empty:
+        description: I verified that the public calendar should be empty
+        type: boolean
+        default: false
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: feishu-calendar
+  cancel-in-progress: false
+
+jobs:
+  read:
+    if: >-
+      vars.PAGES_BRANCH != '' && github.ref == format('refs/heads/{0}', vars.PAGES_BRANCH) &&
+      (github.event_name == 'workflow_dispatch' || vars.FEISHU_SYNC == 'scheduled')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      retry: ${{ steps.live.outputs.retry }}
+    steps:
+      - name: Match the configured branch exactly
+        env:
+          PAGES_BRANCH: ${{ vars.PAGES_BRANCH }}
+        run: test "$GITHUB_REF" = "refs/heads/$PAGES_BRANCH"
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check publication settings
+        if: inputs.publish && vars.FEISHU_SYNC != 'manual' && vars.FEISHU_SYNC != 'scheduled'
+        run: |
+          echo 'Enable manual publication after reviewing the preview.'
+          exit 1
+      - name: Generate a candidate
+        env:
+          FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+          FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+          FEISHU_CALENDAR_ID: ${{ secrets.FEISHU_CALENDAR_ID }}
+          ALLOW_EMPTY: ${{ inputs.allow_empty }}
+        run: |
+          args=()
+          if [[ "$ALLOW_EMPTY" == true ]]; then args+=(--allow-empty); fi
+          python3 -B scripts/sync_feishu_calendar.py --output "$RUNNER_TEMP/schedule.json" "${args[@]}"
+      - id: check
+        run: |
+          if ! cmp -s community/meetings/schedule.json "$RUNNER_TEMP/schedule.json"; then
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+            echo 'Schedule changed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Schedule unchanged.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Detect an unpublished calendar after a failed deployment
+        id: live
+        if: steps.check.outputs.changed != 'true' && (inputs.publish || github.event_name == 'schedule')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          site=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)
+          curl -fsSL --retry 2 --max-time 20 "${site%/}/community/meetings/schedule.json?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/live.json"
+          if ! cmp -s community/meetings/schedule.json "$RUNNER_TEMP/live.json"; then
+            echo 'retry=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.changed && (inputs.publish || github.event_name == 'schedule')
+        with:
+          name: calendar-${{ github.run_id }}
+          path: ${{ runner.temp }}/schedule.json
+          retention-days: 1
+          overwrite: true
+
+  update:
+    needs: read
+    if: needs.read.outputs.changed == 'true' && (inputs.publish || github.event_name == 'schedule')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.commit.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: calendar-${{ github.run_id }}
+          path: ${{ runner.temp }}/calendar
+      - id: commit
+        run: |
+          file=community/meetings/schedule.json
+          cp "$RUNNER_TEMP/calendar/schedule.json" "$file"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$file"
+          git diff --cached --check
+          git commit -m '[Community] Sync public Feishu calendar events.' -- "$file"
+          git push origin "HEAD:$GITHUB_REF"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # Pushes using GITHUB_TOKEN do not start a second push workflow.
+  publish:
+    needs: [read, update]
+    if: >-
+      !cancelled() && needs.read.result == 'success' &&
+      (needs.update.result == 'success' || needs.read.outputs.retry == 'true')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-pages.yml
+    with:
+      revision: ${{ needs.update.outputs.revision || github.sha }}

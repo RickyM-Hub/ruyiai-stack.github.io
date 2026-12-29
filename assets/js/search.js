@@ -12,7 +12,15 @@ import {
 } from "./site.js";
 import { $, icon, modal, openBox, esc } from "./ui.js";
 import { docLink } from "./docs.js";
-import { people, teams, meetings, loadGroups, loadMeetings } from "./community.js";
+import {
+  people,
+  teams,
+  meetings,
+  loadGroups,
+  loadMeetings,
+  sampleSchedule,
+  meetingTime,
+} from "./community.js";
 import { osppSearchEntries, osppKeywords, loadOsppIndex } from "./ospp.js";
 import { loadArticle } from "./content.js";
 
@@ -125,13 +133,17 @@ async function communityEntries() {
       opts: { section: id },
     });
   }
-  for (const { date, time, access, title, details, team } of meetings) {
+  for (const row of meetings) {
+    const { date, access, title, details = [], team, location } = row;
+    const time = meetingTime(row);
     index.push({
       key: "calendar",
       names: normalizeSearch(title.join(" ")),
-      text: normalizeSearch([date, time, team, access, ...details].join(" ")),
+      text: normalizeSearch([date, time, team, access, location, ...details].join(" ")),
       title: t(...title),
-      kind: `${t("示例日程", "Sample meeting")} · ${date} · ${time} · ${access}`,
+      kind: [sampleSchedule ? t("示例日程", "Sample meeting") : label("calendar"), date, time, access]
+        .filter(Boolean)
+        .join(" · "),
       opts: { date, access, section: "agenda" },
     });
   }

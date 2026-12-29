@@ -569,6 +569,8 @@
   border-color: #b5c9f5;
 }
 #agenda {
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding-top: 6px;
   scroll-margin-top: var(--offset);
 }
@@ -615,7 +617,7 @@
   margin: 10px 0 4px;
   font-size: 19px;
 }
-#agenda details[open] svg {
+#agenda details[open] summary svg {
   transform: rotate(180deg);
 }
 #agenda small {
@@ -625,6 +627,19 @@
 #agenda p {
   margin-top: 9px;
   font-size: 15px;
+}
+.meeting-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin-top: 10px;
+  color: var(--action);
+}
+.meeting-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
 }
 .calendar .project-row {
   padding-top: 20px;

@@ -4,11 +4,20 @@ import { link, icon, esc } from "./ui.js";
 export let people = {},
   teams = [],
   meetings = [];
+export let sampleSchedule;
 export async function loadGroups() {
   if (!teams.length) ({ people, teams } = await loadJSON("community/working-groups/teams.json"));
 }
 export async function loadMeetings() {
-  if (!meetings.length) meetings = await loadJSON("community/meetings/schedule.json");
+  if (sampleSchedule !== undefined) return;
+  const data = await loadJSON("community/meetings/schedule.json");
+  const sample = Array.isArray(data);
+  const rows = sample ? data : data.version === 1 && data.meetings;
+  if (!Array.isArray(rows) || rows.some((row) => !row.date || !Array.isArray(row.title))) {
+    throw new Error("Invalid meeting schedule");
+  }
+  meetings = rows;
+  sampleSchedule = sample;
 }
 function profile([id, person]) {
   const initials = person.name[1]
@@ -41,7 +50,51 @@ export function groupsPage() {
   </div>`;
 }
 
-const sampleDate = "2026-12-21";
+export function meetingTime({ date, last, endDate, allDay, time }) {
+  const end = endDate || last;
+  if (!end || end === date) return allDay ? t("全天", "All day") : time;
+  if (allDay) return `${date} – ${end} · ${t("全天", "All day")}`;
+  const [startTime, endTime] = time.split("–");
+  return `${date} ${startTime} – ${end} ${endTime}`;
+}
+
+function meetingLink(url, text) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    if (["https:", "http:"].includes(parsed.protocol) && !parsed.username && !parsed.password)
+      return link(parsed.href, text);
+  } catch {
+    // An invalid optional link should not hide the rest of the meeting.
+  }
+  return "";
+}
+
+function entry(row, i) {
+  const { access, team, title, details, location, meetingNumber, meetingUrl, appLink, links = [] } = row;
+  const tag = ["Open", "Invited"].includes(access) ? `<b class="tag ${access}">${access}</b>` : "";
+  const actions = [
+    meetingLink(meetingUrl, t("加入会议", "Join meeting")),
+    meetingLink(appLink, t("飞书日程", "Feishu event")),
+    ...links.map((url, n) => meetingLink(url, `${t("资料", "Resource")} ${n + 1}`)),
+  ].join("");
+  const notes = [
+    details && t(...details),
+    row.durationMinutes && t(`时长：${row.durationMinutes} 分钟`, `Duration: ${row.durationMinutes} min`),
+    location,
+    meetingNumber && t("会议号：", "Meeting ID: ") + meetingNumber,
+  ];
+  if (access === "Open") notes.push(t("公开讨论，所有社区成员均可参加。", "Open to all community members."));
+  if (access === "Invited") notes.push(t("定向邀请，仅限受邀成员参加。", "For invited participants only."));
+  return `<details ${!i ? "open" : ""}><summary><span class="meeting-time">${esc(meetingTime(row))}${tag}</span>
+    <strong>${esc(t(...title))} ${icon("down")}</strong>${team ? `<small>${esc(team)}</small>` : ""}</summary>
+    ${notes
+      .filter(Boolean)
+      .map((note) => `<p>${esc(note)}</p>`)
+      .join("")}
+    ${actions ? `<div class="meeting-links">${actions}</div>` : ""}</details>`;
+}
+
 export function calendar() {
   const iso = (d) => d.toISOString().slice(0, 10);
   const today = iso(new Date(Date.now() + 8 * 3600000));
@@ -50,7 +103,8 @@ export function calendar() {
     /^[1-9]\d{3}-\d{2}-\d{2}$/.test(raw) && Number.isFinite(Date.parse(raw)) && iso(new Date(raw)) === raw;
   const selected = valid ? raw : today,
     [year, month, day] = selected.split("-").map(Number);
-  const access = ["Open", "Invited"].includes(params.get("access")) ? params.get("access") : "";
+  const access =
+    sampleSchedule && ["Open", "Invited"].includes(params.get("access")) ? params.get("access") : "";
   const first = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() + 6) % 7;
   const length = (offset) => new Date(Date.UTC(year, month + offset, 0)).getUTCDate();
   const shift = (offset) => iso(new Date(Date.UTC(year, month - 1 + offset, Math.min(day, length(offset)))));
@@ -63,29 +117,48 @@ export function calendar() {
     ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   );
   const items = meetings.filter((row) => !access || row.access === access);
-  const agenda = items.filter((row) => row.date === selected);
+  const onDate = (date) => items.filter((row) => row.date <= date && date <= (row.last || row.date));
+  const agenda = onDate(selected);
   const cells = Array.from({ length: length(0) }, (_, i) => {
     const date = selected.slice(0, 8) + String(i + 1).padStart(2, "0");
-    const dots = [...new Set(items.filter((row) => row.date === date).map((row) => row.access))];
-    const dayLabel = date + (dots.length ? " · " + dots.join(", ") : "");
+    const dots = [
+      ...new Set(
+        onDate(date).map((row) => (sampleSchedule && row.access === "Invited" ? "Invited" : "Open")),
+      ),
+    ];
+    const dayLabel =
+      date + (dots.length ? " · " + (sampleSchedule ? dots.join(", ") : label("calendar")) : "");
     return `<a href="${esc(href("calendar", { ...here(date), section: "agenda" }))}" aria-label="${dayLabel}" class="${date === today ? "today" : ""}" ${date === selected ? 'aria-current="date"' : ""}><span>${i + 1}</span><small>${dots.map((tag) => `<i class="${tag}"></i>`).join("")}</small></a>`;
   }).join("");
-  const entry = (
-    { time, access: tag, team, title: [zh, eng], details: [info, details] },
-    i,
-  ) => `<details ${!i ? "open" : ""}><summary><span class="meeting-time">${time}<b class="tag ${tag}">${tag}</b></span><strong>${t(zh, eng)} ${icon("down")}</strong><small>${team}</small></summary>
-    <p>${t(info, details)}</p><p>${tag === "Open" ? t("公开讨论，所有社区成员均可参加。", "Open to all community members.") : t("定向邀请，仅限受邀成员参加。", "For invited participants only.")}</p></details>`;
+  const example = { date: "2026-12-21" };
+  const note = sampleSchedule
+    ? t(
+        "以下为示例日程，非正式会议通知。时间为北京时间（UTC+8）。",
+        "Sample schedule, not an official meeting notice. Times are shown in Beijing time (UTC+8).",
+      ) + go("calendar", t("查看示例日", "Example day"), "", example)
+    : t("时间为北京时间（UTC+8）。", "Times are shown in Beijing time (UTC+8).");
+  const next = items
+    .map((row) => row.date)
+    .filter((date) => date > selected)
+    .sort()[0];
+  const suggestion = access
+    ? more("calendar", t("清除筛选", "Clear filter"), { date: selected })
+    : sampleSchedule
+      ? more("calendar", t("查看示例日程", "View sample schedule"), example)
+      : next
+        ? more("calendar", t("查看下一场日程", "Next event"), { date: next, section: "agenda" })
+        : "";
   return `<div class="shell destination calendar">${communityHead("calendar")}
-    <div class="schedule-note">${t("以下为示例日程，非正式会议通知。时间为北京时间（UTC+8）。", "Sample schedule, not an official meeting notice. Times are shown in Beijing time (UTC+8).")}${go("calendar", t("查看示例日", "Example day"), "", { date: sampleDate })}</div>
+    <div class="schedule-note">${note}</div>
     <div class="calendar-body"><section class="month">
       <header><h2>${title}</h2><nav>${go("calendar", t("今天", "Today"), "today-link", here(today))}
         ${go("calendar", `<span class="visually-hidden">${t("上个月", "Previous month")}</span>` + icon("arrow"), "month-prev", here(shift(-1)))}
         ${go("calendar", `<span class="visually-hidden">${t("下个月", "Next month")}</span>` + icon("arrow"), "month-next", here(shift(1)))}</nav></header>
       <div class="dates">${days.map((d) => `<b>${d}</b>`).join("")}${"<span></span>".repeat(first)}${cells}</div>
-      <nav class="access">${["", "Open", "Invited"].map((tag) => go("calendar", tag ? `<i class="${tag}"></i>` + tag : t("全部", "All"), tag === access ? "chosen" : "", { date: selected, access: tag, section: "agenda" })).join("")}</nav>
+      ${sampleSchedule ? `<nav class="access">${["", "Open", "Invited"].map((tag) => go("calendar", tag ? `<i class="${tag}"></i>` + tag : t("全部", "All"), tag === access ? "chosen" : "", { date: selected, access: tag, section: "agenda" })).join("")}</nav>` : ""}
     </section><section id="agenda"><div class="eyebrow">${t("当日日程", "Daily agenda")}</div>
       <h2>${t(`${month} 月 ${day} 日 · 星期${days[(first + day - 1) % 7]}`, format(selected, { month: "short", day: "numeric", weekday: "long" }))}</h2>
-      ${agenda.map(entry).join("") || `<div class="no-meeting"><p>${t("当天暂无符合条件的会议。", "No matching meetings on this date.")}</p>${more("calendar", access ? t("清除筛选", "Clear filter") : t("查看示例日程", "View sample schedule"), { date: access ? selected : sampleDate })}</div>`}
+      ${agenda.map(entry).join("") || `<div class="no-meeting"><p>${t("当天暂无符合条件的会议。", "No matching meetings on this date.")}</p>${suggestion}</div>`}
     </section></div><div class="project-row">${more("groups", t("了解工作组", "Explore working groups"))}${link(chat, t("前往社区频道", "Community chat"))}</div>
   </div>`;
 }

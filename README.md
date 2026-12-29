@@ -61,8 +61,43 @@ Markdown 图片和文内链接以当前 Markdown 文件为基准，方便在 Git
 
 ## 社区与网站维护
 
-- `community/working-groups/teams.json` 维护成员与工作组。`community/meetings/schedule.json` 维护北京时间的日程，当前条目为示例。发布正式日程时同步更新日历与搜索中的示例说明。
+- `community/working-groups/teams.json` 维护成员与工作组。日历和搜索共用 `community/meetings/schedule.json`，按北京时间展示。旧版数组是示例；首次同步会用正式数据替换示例。
 - 开源之夏按年份维护，例如 `community/ospp/2026/projects.json`。添加新年度时，在 `assets/js/ospp.js` 的 `osppYears` 中按年份降序登记。
 - 贡献者名单由 `.github/workflows/update-contributors.yml` 调用 `scripts/generate-contributors.js` 更新到 `assets/contributors.json`。
 - 页面入口为 `index.html`、`docs.html`、`blog-news.html` 和 `community.html`。页面模块和样式位于 `assets/js/` 与 `assets/css/`。保留旧入口和章节链接，例如 `docs.html#install?section=overview`、`blog.html#triton-on-riscv`。
 - 提交前运行 `autocorrect --lint`、`pre-commit run --all-files` 和 `git diff --check`。提交说明使用 `[模块] 英文描述.`，例如 `[Docs] Update the installation guide.`。
+
+## 网站检查与 GitHub Pages
+
+1. 在自己的 Fork 打开 **Actions** 并启用工作流。推送分支或创建 PR 后，查看 **Website tests**。它使用 Chromium、Firefox 和 WebKit，检查中英文页面、站内链接、搜索、语言切换和日历，并在 320、390、430、768、1024、1366、1920 像素宽度下截图。运行记录的 **Artifacts** 保留截图和 `report.json` 14 天。PR 检查使用离线日历测试，不需要飞书凭据。
+2. 在 **Settings → Pages** 选择 **GitHub Actions**。Fork 保持自定义域名为空。在 **Settings → Secrets and variables → Actions → Variables** 新增仓库变量 `PAGES_BRANCH`，值为要部署的分支名（例如 `feature/refresh-developer-site` 或 `main`）。在 **Settings → Environments → github-pages** 确认该分支允许部署。未设置变量时只测试。
+3. 推送到指定分支，或在 **Deploy Pages → Run workflow** 选择该分支。部署流程复用网站测试，检查通过后仅发布网站资源。打开部署记录中的 URL，用真机验收。`before` 和 `live` 报告分别来自本地子路径和线上站点，可对照同名截图。部署后会核对版本和日程；线上检查失败时需检查报告，修复后重新部署。
+
+手动运行需要工作流文件已在仓库默认分支上，定时任务也只使用默认分支。若在 Fork 中完整演练，可以把包含这三个工作流的开发分支设为 **Fork 的默认分支**，并设置同名 `PAGES_BRANCH`。仅测试推送和自动部署时无需更换默认分支。
+
+## 飞书日程同步
+
+使用仅能读取指定共享日历的飞书企业自建应用。为测试站和正式站分别配置应用和日历。在飞书中明确设为 `public` 且状态为 `confirmed` 的日程才会发布。重复日程还要求主日程与实例分别符合条件。可见不代表允许自由参会。网站展示原始标题、北京时间、地点、会议号或入会链接、飞书详情链接。需要公开资料时，在描述中单独写一行 `Public-Link: https://example.org/guide`，每行一个。其余描述和参会名单不导出。
+
+### 本地验收
+
+使用 Python 3.11 或更新版本。在仓库外创建 INI 文件，`[feishu]` 下配置 `app_id`、`app_secret`、`calendar_id`。在仓库根目录执行以下命令，替换配置文件路径。访问 `http://127.0.0.1:8001/community.html#page=calendar&lang=zh` 核对日历和搜索。
+
+```bash
+python3 -B -m unittest discover -s scripts -v
+preview=$(mktemp -d)
+cp -R *.html search.json assets blog-news community docs "$preview/"
+python3 -B scripts/sync_feishu_calendar.py --config /path/to/config.ini \
+  --output "$preview/community/meetings/schedule.json" && \
+  python3 -m http.server 8001 --bind 127.0.0.1 --directory "$preview"
+```
+
+### GitHub 上的试跑和发布
+
+1. 在 **Secrets and variables → Actions → Secrets** 中分别添加 `FEISHU_APP_ID`、`FEISHU_APP_SECRET`、`FEISHU_CALENDAR_ID`。仅在可信分支运行同步。配置 `PAGES_BRANCH` 后，选择 **Sync Feishu calendar → Run workflow**，使用该分支，保持选项未勾选。查看公开场次数和数据是否变化。试跑不上传候选文件，也不提交。
+2. 验收后设置仓库变量 `FEISHU_SYNC=manual`，手动运行并勾选 `publish`。分支规则须允许 `github-actions[bot]` 推送。数据有变化时只提交日程文件，并直接调用 **Deploy Pages**。发布的会议链接与会议号会进入公开 Git 历史。
+3. 核实首次发布后，将 `FEISHU_SYNC` 改为 `scheduled`，且 `PAGES_BRANCH` 必须是默认分支。计划每 15 分钟同步一次，实际启动时间由 GitHub 调度。改回 `manual` 暂停定时，删除变量则仅可试跑。
+
+每轮完整刷新北京时间本月起 12 个月内的场次，保留跨月日程。新版格式为 `{"version":1,"meetings":[...]}`，仅替换 `source` 为 `feishu` 的记录。手填条目必须明确标记 `visibility: public`、`status: confirmed`，若填写 `access` 则只接受 `Open`，否则停止同步并保留原文件。发布时若仓库数据未变化但线上日程不同，会重新部署。若线上文件无法访问，请手动运行 **Deploy Pages**。
+
+认证、分页或解析失败时保留上一版。若最后一场也已取消或转为私密，自动同步会因空结果停止，旧版仍可见；请及时核实后手动勾选 `allow_empty` 和 `publish`，移除已同步条目。仅允许清空时才使用本地 `--allow-empty`。

@@ -1,0 +1,76 @@
+name: Website tests
+
+on:
+  pull_request:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      stage:
+        required: true
+        type: string
+      revision:
+        required: true
+        type: string
+      site_url:
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s scripts -v
+      - name: Validate manual entries before deployment
+        working-directory: scripts
+        run: python3 -B -c 'from sync_feishu_calendar import manual_rows; manual_rows()'
+
+  browser:
+    # The Pages workflow calls these tests itself for a deployment push.
+    if: inputs.stage || github.event_name != 'push' || github.ref_name != vars.PAGES_BRANCH
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pw" --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps "${{ matrix.browser }}"
+      - name: Check the website
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          SITE_URL: ${{ inputs.site_url }}
+          EXPECTED_SCHEDULE: community/meetings/schedule.json
+        run: |
+          if [[ -z "$SITE_URL" ]]; then
+            mkdir "$RUNNER_TEMP/site"
+            ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/site/project"
+            python3 -m http.server 8000 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" > "$RUNNER_TEMP/http.log" 2>&1 &
+            trap 'kill $!' EXIT
+            SITE_URL=http://127.0.0.1:8000/project/
+            curl --retry 5 --retry-connrefused -fsS "$SITE_URL" -o /dev/null
+          fi
+          node scripts/test-website.mjs "$SITE_URL" "${{ matrix.browser }}" "$RUNNER_TEMP/report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-${{ inputs.stage || 'test' }}-${{ matrix.browser }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/report
+          retention-days: 14
