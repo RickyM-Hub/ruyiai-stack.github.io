@@ -270,7 +270,7 @@ function architecture() {
     ["分块计算与代码生成", "Tiled computation and code generation"],
     ["高性能算子编译与执行", "Kernel compilation and execution"],
   ];
-  return `<section class="shell architecture" id="architecture"><div><div class="eyebrow">${t("软件栈架构", "Architecture")}</div><h2>${t("从模型到 RISC-V 硬件", "From models to RISC-V")}</h2>
+  return `<section class="shell architecture" id="architecture"><div><div class="eyebrow">${t("软件栈架构", "Architecture")}</div><h2>${t("RISC-V 原生 AI 软件栈", "From models to RISC-V")}</h2>
     <p>${t("编译器把模型拆成张量运算。算子前端描述计算方式，后端根据目标芯片的指令扩展生成代码，运行时负责调度执行。", "The compiler lowers models to tensor operations. Kernel frontends describe the computation, backends generate target code, and the runtime schedules execution.")}</p>
     <div class="project-table">${Object.entries(introPages)
       .map(([key, name], i) => go(key, `<b>${name}</b><span>${t(...descriptions[i])}</span>${icon("arrow")}`))

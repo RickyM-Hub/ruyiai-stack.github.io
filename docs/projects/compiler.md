@@ -16,4 +16,4 @@ Buddy Compiler 把 PyTorch 模型编译成面向 RISC-V 硬件的可执行代码
 
 - [第一个 PyTorch 示例](../tutorial/example.md)
 - [在 K3 上运行 Qwen3-VL-30B-A3B](../tutorial/qwen.md)
-- [RuyiAI Overview](../overview/overview.md)
+- [RuyiAI 概览](../overview/overview.md)

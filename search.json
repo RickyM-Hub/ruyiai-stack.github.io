@@ -2,7 +2,7 @@
   {
     "id": "overview",
     "group": "intro",
-    "title": ["RuyiAI Overview", "RuyiAI Overview"],
+    "title": ["RuyiAI 概览", "RuyiAI Overview"],
     "markdownUrl": "docs/overview/overview.md",
     "keywords": ["软件栈架构", "软件栈总览", "Stack architecture"],
     "sectionAliases": {
